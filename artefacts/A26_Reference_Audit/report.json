@@ -1,0 +1,11 @@
+{
+ "entries": 37,
+ "problems": [],
+ "doi_checked": 31,
+ "resolved": 31,
+ "unresolved": [],
+ "network_unavailable": 0,
+ "exempt": {
+  "Summers2004": "ADAS code report, no DOI or report number in the published form"
+ }
+}

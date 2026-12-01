@@ -1,0 +1,18 @@
+{
+ "reference_state": [
+  10.0,
+  20000000000000.0
+ ],
+ "far_state": [
+  400.0,
+  100000000000000.0
+ ],
+ "delta_lower_bound": 3642.9759094320566,
+ "g_min": 0.01657822205905407,
+ "g_min_over_2": 0.008289111029527035,
+ "ratio": 439489.336848697,
+ "continuous_certificate": "refused",
+ "argument": "max over the box of the distance from any reference is at least half the distance between two states; a lower bound above g_min/2 refuses the certificate without needing an upper bound on the Jacobian, which tabulated atomic data cannot supply",
+ "gap_source": "A22 case_E_map certificate_te.g_min",
+ "raw_delta": 7285.951818864113
+}

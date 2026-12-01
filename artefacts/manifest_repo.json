@@ -1,5 +1,5 @@
 {
- "files": 101,
+ "files": 103,
  "entries": [
   {
    "path": "A11_Rollout/t3e4_rollout.json",
@@ -310,6 +310,16 @@
    "path": "A24_Independent_Audit/report.json",
    "bytes": 36832,
    "sha256": "1f4ecb1c0115673d4be98bd6f802d9ead71afb0e4b37e32bd75de9ceccac6dbf"
+  },
+  {
+   "path": "A25_Certificate_Refusal/refusal.json",
+   "bytes": 629,
+   "sha256": "8200e053b3d043e8adf8fc0397ca6354afdb8b735c7542d31703dd058e066f35"
+  },
+  {
+   "path": "A26_Reference_Audit/report.json",
+   "bytes": 344,
+   "sha256": "6b203d28779915517dd3938964dfd06a4787359cb5c3f5f0979c56a5d2cb4054"
   },
   {
    "path": "A3_A4_Identifiability/ident4/ident4_report.json",
