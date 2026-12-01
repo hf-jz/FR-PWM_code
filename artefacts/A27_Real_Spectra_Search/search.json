@@ -1,0 +1,33 @@
+{
+ "question": "Is there a public, absolutely calibrated charge-exchange spectrum that can validate the six-line inversion?",
+ "method": [
+  "AutoCLI google search, two queries on calibrated CXRS datasets and on absolute intensity calibration",
+  "enumerate the MAST level-2 charge-exchange group through its consolidated zarr metadata",
+  "probe the archive for a public level-1 store, which is where calibrated spectra would live"
+ ],
+ "findings": {
+  "level2_charge_exchange_variables": [
+   "major_radius",
+   "shot_id",
+   "t_i",
+   "time",
+   "v_i"
+  ],
+  "level1_probe": {
+   "https://s3.echo.stfc.ac.uk/mast/level1/shots/28315.zarr/zarr.json": 404,
+   "https://s3.echo.stfc.ac.uk/mast/level1/28315.zarr/zarr.json": 404
+  },
+  "literature": [
+   "Absolute intensity calibration of the charge-exchange system: a per-device in-situ procedure, not a shipped product",
+   "Method to obtain absolute impurity density profiles combining CXRS and BES: the beam density term is what the ratio removes",
+   "Evaluation and validation of radial impurity density profiles, open access: validation uses a second diagnostic, not archival spectra"
+  ]
+ },
+ "conclusion": "No public absolutely calibrated CXRS spectrum exists for MAST, and the archive publishes no level-1 store. The level-2 product carries the device team's inverted t_i and v_i only, so it cannot validate an absolute concentration: the calibration that produced it is the very quantity a validation would have to check independently.",
+ "what_would_close_it": [
+  "level-1 CXRS spectra with the instrument function and the radiometric calibration for the same shot",
+  "or a device whose open-data programme publishes calibrated spectra (none found in this search)",
+  "or an independent absolute diagnostic on the same state: bolometric radiated power with Thomson n_e and T_e constrains the carbon concentration without CXRS"
+ ],
+ "not_done": "the bolometric cross-check, which constrains the concentration scale from two absolutely calibrated diagnostics but does not validate the spectroscopic inversion"
+}
