@@ -2,7 +2,7 @@
 
 Both arrays come from the same real shot: `act/c_ss_raw_spectrum` (the raw charge-exchange spectra) and
 `act/c_ss_temperature` (the temperature the diagnostic's own analysis reports for those chords). The width is fitted
-here; the temperature is read, not computed. One constant — dispersion times the mass factor — is fitted across all
+here; the temperature is read, not computed. One constant, dispersion times the mass factor, is fitted across all
 chords and shots, so the question is whether a single constant explains them. Two controls are reported: the same
 statistic with the temperatures permuted, and the width-only variance, so a width that does not move with temperature
 cannot masquerade as a Doppler measurement.

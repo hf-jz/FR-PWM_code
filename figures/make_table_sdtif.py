@@ -122,7 +122,7 @@ def main():
     rows += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     open(os.path.join(OUT, "table_mast_map.tex"), "w").write("\n".join(rows) + "\n")
 
-    # ------------------------------------------- equilibrium-weighted operator, per node
+# equilibrium-weighted operator, per node
     w = c["case_A_weighted"]
     rows = [r"\begin{table}[htbp]", r"\centering",
             r"\caption{The equilibrium-weighted six-by-seven operator on the same grid, from artefact "
@@ -154,7 +154,7 @@ def main():
     rows += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     open(os.path.join(OUT, "table_weighted_nulls.tex"), "w").write("\n".join(rows) + "\n")
 
-    # --------------------------------------------------------------- carbon table
+# carbon table
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",

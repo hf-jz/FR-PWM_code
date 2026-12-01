@@ -1,23 +1,19 @@
 """SD-TIF: state-dependent, target-oriented identifiability calculus.
 
-One observation model h(theta; xi) + eps, one locally linearised operator J, and four
-questions answered on it in a fixed order:
+Given one observation model h(theta; xi) + eps and one local operator J, four questions get
+asked in that order: which parameter directions the observation cannot see at all (exact
+null space), which named functional survives along them (target), which directions survive
+the noise and how wide the target's bound is (practical), and whether the first three hold
+over a box of operating states and model error (state).
 
-  1. structural   which parameter directions the observation cannot see at all  (exact null space)
-  2. target       which named physical functional is invariant along those directions
-  3. practical    which directions survive the noise, and how wide is the target's bound
-  4. state        whether 1-3 stay true over a box of operating states and model error
+Deterministic numpy throughout, no model-specific physics. Physics enters only through a
+Problem: J, the covariance, the parameter scales, the target gradients.
 
-Everything here is deterministic numpy; no model-specific physics.  Physics enters only
-through a Problem (J, covariance, parameter scales, target gradients).
-
-Conventions
------------
-z is the dimensionless parameter coordinate, theta = theta0 + S z, S = diag(scales).
-The analysis operator is  Jt = L^-1 J S  with Cov(eps) = L L^T, so a unit perturbation
-in z_i moves the whitened observation by s_i and the 1-sigma estimate of z_i is 1/s_i.
-Greek letters in the output: Gamma_q is the fraction of the target gradient that lies in
-the unobservable subspace (0 = fully determined by these observations, 1 = blind).
+z is the dimensionless parameter coordinate, theta = theta0 + S z with S = diag(scales).
+The operator actually analysed is Jt = L^-1 J S with Cov(eps) = L L^T, so a unit step in z_i
+moves the whitened observation by s_i and the 1-sigma estimate of z_i is 1/s_i. Gamma_q in
+the output is the fraction of the target gradient lying in the unobservable subspace: 0 means
+these observations determine the target, 1 means they say nothing about it.
 """
 from dataclasses import dataclass, field
 import hashlib
@@ -26,7 +22,7 @@ import numpy as np
 FULLY, WEAK, PRIOR, UNIDENT = "fully_identifiable", "weakly_identifiable", "prior_dependent", "unidentifiable"
 
 
-# ----------------------------------------------------------------------------- problem
+# problem
 @dataclass
 class Problem:
     """A local identifiability problem at one operating point."""
@@ -92,7 +88,7 @@ def from_model(h, theta0, cov=1.0, scales=1.0, targets=None, names=(), step=1e-5
     return p
 
 
-# ---------------------------------------------------------------------------- analysis
+# analysis
 @dataclass
 class Result:
     problem: Problem
@@ -241,7 +237,7 @@ def analyze_target(res, name, grad_theta, value=None, eps_target=None):
                 value=None if value is None else float(value), eps_target=eps_target)
 
 
-# ------------------------------------------------------------------------- nuisance
+# nuisance
 def profile(F, n_theta):
     """Schur complement: information on theta after eliminating nuisance parameters.
 
@@ -259,7 +255,7 @@ def profile(F, n_theta):
     return 0.5 * (eff + eff.T), int(rb)
 
 
-# ----------------------------------------------------------------------- robustness
+# robustness
 def whitened_norm(problem, dJ):
     """||L^{-1} dJ S||_2: the perturbation norm the bounds are stated in.
 
@@ -371,7 +367,7 @@ def as_json(res, robust_out=None):
     return d
 
 
-# ------------------------------------------------------------- systematic error and refinement
+# systematic error and refinement
 def systematic_box(res, rel, cols=None):
     """Grade change when a calibration error of |rel| scales chosen columns of Jtilde.
 
@@ -444,7 +440,7 @@ def refine_axis(certify, lo, hi, depth=6):
     return out
 
 
-# ---------------------------------------------------------------- reference example
+# reference example
 def demo():
     """Analytic case from the manuscript: rank-1 operator, two diagonal targets."""
     A = np.array([[1.0, 1.0, 0.0], [0.0, 0.0, 1.0]])

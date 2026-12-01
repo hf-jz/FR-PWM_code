@@ -1,8 +1,8 @@
 """Which functional of the seven-stage carbon density is identifiable, per operating point.
 
 Carbon has seven ionisation stages, C I to C VII. The six transitions used here are one per stage from C I to C VI, so
-the fully stripped stage has no line. Building the operator the runtime builds — photon emissivity times density times
-the ionisation fraction — shows that its rank is not six at any physical temperature, because a stage that carries no
+the fully stripped stage has no line. Building the operator the runtime builds, photon emissivity times density times
+the ionisation fraction, shows that its rank is not six at any physical temperature, because a stage that carries no
 population contributes no signal: the rank is the number of populated observed stages. The identifiable functional is
 therefore not the absolute total but the concentration carried by the stages that are both observed and populated,
 and the script prints, per temperature, the rank, the projection of the absolute total onto the null space, and the

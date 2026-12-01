@@ -3,7 +3,7 @@
 用途：把 JOREK 输出的非线性 MHD 状态（n_z, Te, ne, ψ 网格）接到本项目的观测算子与反演链上，
 使"由独立代码生成的物理"可以作为估计器的检验集。这是论文 Stage 3/5 里 P0-2（正演与反演同算子）
 唯一可落地的一半：数据来自另一个代码族，谱仍由本项目算子生成 → 独立的**输运/剖面**，非独立的
-**原子/仪器**；论文口径必须照此写明。
+**原子/仪器**；论文里就按这个写。
 
 HDF5 布局按 JOREK 文档 `docs/diagnostics/jorek_read_h5.md`：
   变量编号 0=psi, 1=u, 2=j, 3=w, 4=rho, 5=T（杂质模型另有 n_z 变量组）。
@@ -64,7 +64,7 @@ def load_jorek_values(path):
 def bin_to_flux_surface(R, Z, rho_psi, ne, Te, n_bins=32, rho_max=1.0):
     """Flux-surface average of per-node values onto n_bins in normalised psi.
 
-    ponytail: plain arithmetic mean inside each rho bin (no |∇ψ| weighting);
+    plain arithmetic mean inside each rho bin, no |∇ψ| weighting;
     upgrade to volume weighting only if the comparison needs profile integrals.
     """
     edges = np.linspace(0.0, rho_max, n_bins + 1)

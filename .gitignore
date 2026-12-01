@@ -4,3 +4,5 @@ __pycache__/
 *.log
 *.out
 .DS_Store
+generated/style_report.json
+generated/trace_scan.json

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """FR-PWM 2.2+ 扩展层（plan_eval09151707）：Feature Flag + 公共类型。
 关闭全部增强时行为必须与 2.2 baseline 完全一致（验收 A）。"""
 import os
@@ -21,7 +20,7 @@ def enabled(cfg, ext):
     return bool(cfg.get("extensions", {}).get(ext, {}).get("enabled", False))
 
 
-# ---- Temporal Alignment 五态（禁强制插值语义）----
+# Temporal Alignment 五态（禁强制插值语义）
 OBSERVED, INTERPOLATED, PREDICTED, MISSING, STALE = range(5)
 MASK_NAMES = ["observed", "interpolated", "predicted", "missing", "stale"]
 

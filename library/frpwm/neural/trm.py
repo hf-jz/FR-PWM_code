@@ -12,7 +12,7 @@ class TrmSolver:
         self.delta = constants.get("trust_delta0", 0.1)
         self.eps = constants.get("eps_resid", 0.01)
 
-    # ---------- 训练 ----------
+# 训练
     def train_teacher(self, forward, theta_star, Y_fn, n_traj=300, k_max=8, seed=0):
         """教师=数值 GN：从扰动初值收敛到 θ* 的轨迹监督 Δθ。"""
         rng = np.random.default_rng(seed)
@@ -47,7 +47,7 @@ class TrmSolver:
             J[:, j] = (forward(th + d) - f0) / h
         return np.linalg.pinv(J.T @ J + 1e-6 * np.eye(len(th))) @ J.T @ r
 
-    # ---------- 推理 ----------
+# 推理
     def step(self, th, r, h_ctx=1.0):
         x = np.concatenate([th, r, [h_ctx]])
         y = self.net.forward((x - self._x_mu) / self._x_sd) * self._y_sd + self._y_mu

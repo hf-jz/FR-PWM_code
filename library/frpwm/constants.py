@@ -31,7 +31,7 @@ REGISTRY = {
     "t_safety_budget_ms": 1.0, "t_fast_deadline_ms": 10.0, "t_slow_deadline_ms": 100.0,
     "shape_zeta": 1.51,         # Z_eff 形状因子（2.1.3：历史标定先验，非冻结常数；正演按剖面/几何/仪器响应显式计算）
     "c_miss_over_fa": (1e2, 1e3),
-    # ---- 2.1.3 新增 ----
+# 2.1.3 新增
     "b_r": 3.0,                 # 神经残差可信域半径 ‖R_φ‖_{Σ⁻¹}≤B_R(Q,OOD,M)，OOD 满档→0（SAFETY 只许收紧）
     "inv_tol": {"charge": 1e-6, "particle": 1e-4, "boundary": 1e-4,
                 "source": 1e-3, "adas": 1e-3},   # 输运不变量数值容差（三级处置：<ε 放行 / <10ε warning / ≥10ε 回滚）
@@ -42,13 +42,13 @@ REGISTRY = {
     "age_max_M": 0.100,         # regime M_t freshness 阈（=HRM 更新周期一档，s）
     "h_mpc": (5, 20),           # 控制时域 H_MPC∈[5,20]
     "h_wm": (5, 10, 20, 50),    # 世界模型验收时域 H_WM∈{5,10,20,50}
-    # ---- 2.1.3 Final Verification Patch（plan_eval09102105）----
+# 2.1.3 Final Verification Patch（plan_eval09102105）
     "eps_stat": {"50": 0.10, "200": 0.06, "500": 0.04, "1000": 0.03},  # PICP 验收统计余量（分阶段收紧）
     "delta_cover": 0.05,        # 覆盖置信水平 P(PICP90≥0.90)≥1−δ
     "n_cal": 200,               # conformal 标定集下限（shot 级，分层每层同 conf_n_min）
     "n_test": 50,               # conformal 测试集下限（shot 级，首炮预注册起评）
     "pcs_fallback_default": "SafePreset",   # 未登记执行器默认丢帧策略
-    # ---- FEC-01（Final Engineering Closure：CBF 非线性余项 + Trust Region）----
+# FEC-01（Final Engineering Closure：CBF 非线性余项 + Trust Region）
     "eps_lin_max": 0.05,        # 局部线性化余项上界 ‖e_lin‖_W 超阈 → 禁止 QP（走 Usafe_cert/SafePreset）
     "tr_u": 0.5,                # Trust Region 动作半径 ‖u−u_ref‖_Wu（DeviceConfig 标定，禁代码静默改）
     "tr_x": 2.0,                # Trust Region 状态半径 ‖x−x_ref‖_Wx

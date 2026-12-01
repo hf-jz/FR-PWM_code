@@ -50,7 +50,7 @@ def sha256(path):
     return h.hexdigest()
 
 
-# ------------------------------------------------------------------------------- 1 manifest
+# 1 manifest
 def audit_manifest():
     man = json.load(open(os.path.join(ART, "manifest.json")))
     bad, missing = [], []
@@ -67,7 +67,7 @@ def audit_manifest():
     return dict(files=len(man["entries"]), mismatched=bad, missing=missing)
 
 
-# ------------------------------------------------------------------- 2-6 one carbon node
+# 2-6 one carbon node
 def whitened(row):
     """Rebuild J~ = L^{-1} A S from the stored operator, scale and noise. Nothing else is used."""
     A = np.asarray(row["matrix"], float)
@@ -143,7 +143,7 @@ def carbon_targets(row):
     return dict(N_tot=S * np.ones(7), N_obs=S * np.array([1.0] * 6 + [0.0]))
 
 
-# ------------------------------------------------------------------------------- 7 E6 bound
+# 7 E6 bound
 def audit_robustness(bench):
     e6 = bench["E6 Weyl / Davis-Kahan robustness"]
     gap = e6["gap"]

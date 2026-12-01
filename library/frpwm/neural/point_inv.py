@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """POINT NN 反演头（EAST 最新发展，plan_eval09151210 §二十/引[6]）：
 神经网络直接从 11 通道线积分密度反演 n_e(ρ)——训练数据由平衡磁面（EFIT/gfile）+
 Park-matrix 正演生成（同算子铁律：训练/在线同一 forward operator，train_w96 同款口径）。

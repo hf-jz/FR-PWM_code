@@ -20,7 +20,7 @@ class PlasmaJepa:
     def train(self, seqs, epochs=60):
         """seqs: [(Y_t, Y_{t+1})] 批。L_JEPA=‖ẑ−sg(z_{t+1})‖²；训练后拟合状态解码头。
         编码器冻结于随机初始化（随机特征）：无 target encoder 的双边更新会坍缩/漂移，
-        与报告讨论的表征坍缩一致。ponytail: EMA target encoder + LeWM 高斯正则为升级路径。"""
+        与报告讨论的表征坍缩一致。要治这个，加 EMA target encoder 和 LeWM 那套高斯正则。"""
         Y0 = np.array([s[0] for s in seqs]); Y1 = np.array([s[1] for s in seqs])
         hist = []
         for ep in range(epochs):

@@ -12,7 +12,7 @@ tested rather than asserted. Four classes are returned:
 The null-space test is the one that matters: with n observations and m unknowns, a rank below min(n, m) leaves a
 direction that no observation constrains, and any quantity with a component along that direction is withheld rather
 than returned with a wide interval. Requesting a minimum rank larger than the number of observations is not an error
-in the caller; it simply means the rank condition cannot be met, and the state is reported as non-identifiable.
+in the caller; it means the rank condition cannot be met, and the state is reported as non-identifiable.
 """
 import numpy as np
 

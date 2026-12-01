@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Zeff control 算子 A[·]（main.pdf P1-4/plan_eval09141034 冻结数学定义）。
 
 Z_eff^control = A[Z_eff^profile(ρ)]，三种算子（DeviceConfig 选定其一）：

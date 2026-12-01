@@ -3,7 +3,7 @@
 1. A cross-check against an independent measurement. The charge-exchange spectra of ten MAST discharges are fitted
    chord by chord; the squared Gaussian width should be proportional to the ion temperature that the same campaign
    reports from the same instrument's analysis. One proportionality constant (dispersion times mass factor) is fitted
-   across all chords and all shots, so the test is whether a single constant explains the data — not whether a
+   across all chords and all shots, so the test is whether a single constant explains the data, not whether a
    two-parameter curve can be drawn through it. The width-only and temperature-only baselines are reported for
    comparison, because a width that does not move with temperature would be consistent with an instrument-limited
    line.
@@ -127,7 +127,7 @@ if len(rows) > 20:
     print("one-constant model: sigma^2 = %.3e T, R2=%.3f (free line R2=%.3f), Spearman=%.3f (p=%.2e)"
           % (k, r2, r2_line, rho, pval))
 
-# ---- end-to-end timing with real input ------------------------------------------------------
+# end-to-end timing with real input
 try:
     from frpwm.data.mast_replay import MastReplayPlant
     from frpwm.runtime.pipeline import FrpwmMVP

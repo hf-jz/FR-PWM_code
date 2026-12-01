@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """SafetyConstraintRegistry v1.0（冻结工件，对齐 main.pdf 附录 C 表）。
 
 九字段：constraint_id / required_state_ids / required_diagnostic_ids /

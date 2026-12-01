@@ -252,7 +252,7 @@ if __name__ == "__main__":
     run()
 
 
-# ---------------------------------------------------------- generic diagnostic operators (P1)
+# generic diagnostic operators (P1)
 def e8_generic_diagnostics():
     """Five operator classes that do not come from the carbon system, each with an analytic truth.
 

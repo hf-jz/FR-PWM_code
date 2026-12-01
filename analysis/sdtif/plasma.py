@@ -106,7 +106,7 @@ def targets_unconditional(n_ref):
                 mean_charge=(zbar, (qv - zbar) / tot))
 
 
-# ------------------------------------------------------------------------------ case A
+# case A
 def case_A(nodes=None):
     nodes = nodes or [(te, ne) for te in TE_GRID for ne in NE_GRID]
     rows, results = [], []
@@ -130,7 +130,7 @@ def case_A(nodes=None):
     return rows, results
 
 
-# ------------------------------------------------------------------------------ case B
+# case B
 def case_B():
     """Conditional inversion: theta = (ln c, ln T_e); populations follow the balance.
 
@@ -175,7 +175,7 @@ def case_B():
     return rows
 
 
-# ------------------------------------------------------------------------------ case C
+# case C
 def case_C():
     """Three lines + interferometer, unknown radiometric gain (see module docstring)."""
     te, ne = 60.0, 1e14
@@ -216,7 +216,7 @@ def case_C():
                                                     for k, v in with_int.targets.items()})
 
 
-# ------------------------------------------------------------------------------ case D
+# case D
 def case_D():
     """Steady transport with an unmeasured source amplitude: exact (D,V,S) -> lambda(...).
 
@@ -256,7 +256,7 @@ def case_D():
                 selfcheck=r.selfcheck)
 
 
-# ------------------------------------------------------------------------ case E the map
+# case E the map
 def case_E(te_grid=None, ne_grid=None):
     """Cross-state analysis: the conditional operator, a refinement-limited error bound and
     a box certificate.
@@ -360,7 +360,7 @@ def case_E(te_grid=None, ne_grid=None):
                 n_nodes=len(coarse + fine))
 
 
-# ------------------------------------------------------------------------------ case A2
+# case A2
 def case_A_weighted():
     """The same six lines with the ionisation balance folded into the columns.
 
@@ -426,7 +426,7 @@ def case_A_weighted():
     return rows
 
 
-# ---------------------------------------------------- transport: the three source assumptions
+# transport: the three source assumptions
 def case_D_sources():
     """The three source assumptions of Section 2.1, each with its own Jacobian and null space.
 
@@ -470,7 +470,7 @@ def case_D_sources():
     return out
 
 
-# ------------------------------------------------------- case F real device data (MAST CXRS)
+# case F real device data (MAST CXRS)
 def _audit_real_shot(shot):
     """One MAST shot: twelve CXRS radii, unknown channel calibration, amplitude against shape.
 

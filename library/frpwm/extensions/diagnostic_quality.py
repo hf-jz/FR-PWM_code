@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """P0-3 Diagnostic Quality Engine（plan_eval09151707 §6）：
 q_i(t)∈[0,1] 由 SNR/缺失率/饱和/漂移/时间有效性合成；融合权重 w_i=softmax(s_i)，
 s_i=log q_i − log σ_i²（专家公式 s_i=fθ(z_i,q_i,σ_i) 的最小实现——冻结语义=质量高且

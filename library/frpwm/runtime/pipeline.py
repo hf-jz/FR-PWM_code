@@ -89,7 +89,7 @@ class FrpwmMVP:
         self.plant = plant or SyntheticPlant()
         self.pc = PecCache(); self.synth = SpectrumSynth(self.pc)
         # 电离平衡丰度表（init 一次，ADF11 I/O 不进在线环）：
-        # ponytail: 只按 Te 建表（弱 ne 依赖忽略），升级路径=按 (ne,Te) 二维表+逐 shot 刷新
+        # 只按 Te 建表，ne 依赖很弱；要更准就换 (ne,Te) 二维表，每个 shot 刷一次
         self._te_tab = np.geomspace(10.0, 6000.0, 60)
         tab = [dict(ion_fractions("c", 1e14, float(t))) for t in self._te_tab]
         self._fr_tab = {q: np.array([d.get(q, 0.0) for d in tab]) for q in range(7)}
@@ -127,7 +127,7 @@ class FrpwmMVP:
         self.ledger.rec.setdefault(name, []).append((time.perf_counter() - t0) * 1000)
         return r
 
-    # ---- 物理链（12 步） ----
+# 物理链（12 步）
     def _multiline_concentration(self, nz_q, fr_c, rho, Te_cm, ne_cm, noise=0.05):
         """Six-line non-negative inversion along the chord, on a decimated sampling.
 
@@ -195,7 +195,7 @@ class FrpwmMVP:
                 out[name] = self.synth.los_integrate(
                     self.synth.line_emissivity(el, q, wl, ne_s, te_s, nz_s), ds)
             chord_I[ch["name"]] = out
-        # 步 11：由 C III 977 弦强度反演总碳浓度——线强对浓度线性。
+        # 步 11：由 C III 977 弦强度反演总碳浓度，线强对浓度线性。
         # 铁律：标定参考必须与测量走**同一正演算子**（同弦、同网格、同 PEC、同插值），
         # 否则边缘薄发射壳层的离散歧义（>4×）会污染反演。c_est = c_ref × I_meas / I_ref。
         def fwd_cIII977(c_ref):
@@ -246,7 +246,7 @@ class FrpwmMVP:
                     i_meas=float(I_meas), brem=float(brem),
                     nz_q_core=[float(x) for x in nz_q[:, 0]])
 
-    # ---- 神经层离线训练（shot 间/campaign 级，不进在线预算） ----
+# 神经层离线训练（shot 间/campaign 级，不进在线预算）
     def train_neural(self, n=300, verbose=False):
         """JEPA/HRM/TRM/世界模型全部用本 plant 的历史序列训练；控制链随之就绪。"""
         t_span = float(getattr(self.plant, "t1", 20.0))     # 真实炮用自身放电时长

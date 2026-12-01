@@ -202,7 +202,7 @@
   }
  ],
  "manifest": {
-  "files": 99,
+  "files": 102,
   "mismatched": [],
   "missing": []
  },
@@ -216,7 +216,7 @@
   {
    "check": "manifest.entries",
    "ok": true,
-   "detail": "99 listed, 99 claimed"
+   "detail": "102 listed, 102 claimed"
   },
   {
    "check": "manifest.hash_matches",

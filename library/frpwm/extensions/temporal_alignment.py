@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """P0-2 Temporal Alignment（plan_eval09151707 §5）：统一时间轴 + 五态掩码。
 禁强制插值：网格点上无样本时按最近邻取值但 mask=interpolated/stale，语义保留。"""
 import numpy as np

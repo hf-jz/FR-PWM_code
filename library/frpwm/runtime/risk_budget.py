@@ -34,7 +34,7 @@ def trm_k_max(remaining_ms, wcet_ms=None, hard_cap=20):
     wcet = constants.get("t_trm_wcet_ms", 10.0) if wcet_ms is None else wcet_ms
     return int(np.clip(int(remaining_ms // wcet), 1, hard_cap))
 
-# ---- Chance Constraint 概率闭合（2.1.3：Σ→P(g>0) 三层转换） ----
+# Chance Constraint 概率闭合（2.1.3：Σ→P(g>0) 三层转换）
 from scipy.stats import norm
 
 def margin_L1(a, mu, b, sigma, eps):

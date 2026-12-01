@@ -81,7 +81,7 @@ def main():
 
     lr_in, lr_out = lip(1.0), lip(1.6)
     delta = float(np.mean([np.abs(_phys(wm, b, 0.0)).max() for b in bases]))
-    # T3-E3：信任域边界扫描——残差随 OOD 档位单调收缩，满档退化为纯物理
+    # T3-E3：信任域边界扫描，残差随 OOD 档位单调收缩，满档退化为纯物理
     sweep = []
     for ood in (0.0, 0.25, 0.5, 0.75, 1.0):
         z = np.concatenate([(bases[0] - wm._x_mu[:N]) / wm._x_sd[:N],

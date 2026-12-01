@@ -1,5 +1,5 @@
 """共享微型 MLP（numpy 手写反向传播 + Adam）——JEPA/TRM/残差网络复用，禁止三份拷贝。
-够用即可：2 隐层 tanh，回归 MSE。ponytail: 无批量层/dropout，需要时上 PyTorch。"""
+2 隐层 tanh，回归 MSE。没有 batch norm 和 dropout，这批数据用不着；真需要了换 PyTorch。"""
 import numpy as np
 
 class MLP:

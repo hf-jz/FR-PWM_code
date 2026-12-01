@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """P0 闭环集成（plan_eval09151707 P0 五项）：
 合成等离子体 → 多诊断采样（POINT 10kHz + TS 100Hz）→ Temporal Alignment →
 Diagnostic Quality → 加权融合状态 → Forward Operator 闭环残差 → Physics Anchor

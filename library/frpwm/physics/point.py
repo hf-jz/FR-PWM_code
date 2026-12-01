@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """POINT 极化干涉：磁面约束密度反演（main.pdf 诊断实例节，plan_eval09151210）。
 
 冻结语义：
@@ -53,7 +52,7 @@ if __name__ == "__main__":
     from frpwm.physics.chords import default_chords
     fmap = FluxMap(generate_gfile())
     # 合成 11 弦扇形（占位几何，Device Freeze 时换 DeviceConfig 实测弦参数）：
-    # 5 水平 + 3 斜穿芯部 + 3 边缘切向——覆盖 ρ 全区间，避免重复弦退化
+    # 5 水平 + 3 斜穿芯部 + 3 边缘切向，覆盖 ρ 全区间，避免重复弦退化
     R0, a = 1.7, 0.6
     chords = ([dict(name=f"h{i}", R0=R0 - a + 0.2 + (2 * a - 0.4) * i / 4, Z0=0.0, dR=0.0, dZ=1.0, L=2.5) for i in range(5)]
               + [dict(name=f"d{i}", R0=R0 - 0.3 + 0.3 * i, Z0=-1.2, dR=0.1 * (i - 1), dZ=1.0, L=2.4) for i in range(3)]

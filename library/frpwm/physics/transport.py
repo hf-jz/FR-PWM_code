@@ -39,7 +39,7 @@ def cross_validate(fr_c_table, rho, te_tab, te_prof, element="C"):
     return dict(q_dom_strahl=int(q_dom_strahl), q_dom_analytic=q_dom_analytic,
                 frac_strahl=frac.mean(1), n_tot_last=out["n_tot"][-1])
 
-# ---- 参数级 D/V 正演（strahl-cpp 反演关键工具：编辑 Example param 的 D 剖面/外区对流后跑二进制） ----
+# 参数级 D/V 正演（strahl-cpp 反演关键工具：编辑 Example param 的 D 剖面/外区对流后跑二进制）
 _CPP_BIN = os.path.join(_REPO, "build", "strahl_cpp")
 
 def run_forward_dv(dmax, decay, v_outer, base=DEFAULT_BASE, workdir=None, timeout=300,

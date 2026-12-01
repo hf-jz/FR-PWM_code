@@ -1,0 +1,213 @@
+{
+ "artifact": "SafetyConstraintRegistry",
+ "version": "v1.0",
+ "fields": [
+  "constraint_id",
+  "required_state_ids",
+  "required_diagnostic_ids",
+  "required_estimator_ids",
+  "required_time_validity_ms",
+  "support_level",
+  "gate",
+  "fallback_state",
+  "safe_action",
+  "device_scope"
+ ],
+ "support_levels": [
+  "FULL",
+  "CONDITIONAL",
+  "PARTIAL",
+  "NONE"
+ ],
+ "device_scope": "FRPWM-EAST profile",
+ "n_constraints": 17,
+ "constraints": [
+  {
+   "constraint_id": "zeff_control_max",
+   "required_state_ids": "Z_eff^control",
+   "required_diagnostic_ids": "EUV,brem",
+   "required_estimator_ids": "UPSSE_Fast",
+   "required_time_validity_ms": 20,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "PhysicsOnly",
+   "safe_action": "RampToSafe"
+  },
+  {
+   "constraint_id": "p_rad_max",
+   "required_state_ids": "P_rad",
+   "required_diagnostic_ids": "AXUV",
+   "required_estimator_ids": "UPSSE_Fast",
+   "required_time_validity_ms": 20,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "PhysicsOnly",
+   "safe_action": "RampToSafe"
+  },
+  {
+   "constraint_id": "beta_n_max",
+   "required_state_ids": "beta_N",
+   "required_diagnostic_ids": "mag,EFIT",
+   "required_estimator_ids": "FastMag",
+   "required_time_validity_ms": 5,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "SafePreset",
+   "safe_action": "reduce_heating"
+  },
+  {
+   "constraint_id": "q95_min",
+   "required_state_ids": "q95",
+   "required_diagnostic_ids": "EFIT",
+   "required_estimator_ids": "FastMag",
+   "required_time_validity_ms": 50,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "SafePreset",
+   "safe_action": "ip_adjust"
+  },
+  {
+   "constraint_id": "density_limit",
+   "required_state_ids": "n_e<n_GW",
+   "required_diagnostic_ids": "Thomson,interf",
+   "required_estimator_ids": "UPSSE_Fast",
+   "required_time_validity_ms": 100,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "SafePreset",
+   "safe_action": "gas_cut"
+  },
+  {
+   "constraint_id": "vertical_disp",
+   "required_state_ids": "z_v",
+   "required_diagnostic_ids": "mag_probes",
+   "required_estimator_ids": "FastMag",
+   "required_time_validity_ms": 1,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "SafePreset",
+   "safe_action": "pcs_inner"
+  },
+  {
+   "constraint_id": "elm_heat_load",
+   "required_state_ids": "ELM freq,size",
+   "required_diagnostic_ids": "D_alpha,mag",
+   "required_estimator_ids": "Risk",
+   "required_time_validity_ms": 100,
+   "support_level": "CONDITIONAL",
+   "gate": "R_t 进闭环需另设 Recall/FAR 门",
+   "fallback_state": "advisory",
+   "safe_action": "pellet_rmp_advice"
+  },
+  {
+   "constraint_id": "disruption_risk",
+   "required_state_ids": "R_t,TTE",
+   "required_diagnostic_ids": "multi_diag",
+   "required_estimator_ids": "Risk",
+   "required_time_validity_ms": 100,
+   "support_level": "CONDITIONAL",
+   "gate": "R_t 进闭环需另设 Recall/FAR 门",
+   "fallback_state": "advisory",
+   "safe_action": "soft_landing_advice"
+  },
+  {
+   "constraint_id": "locked_mode",
+   "required_state_ids": "A_n1,rotation",
+   "required_diagnostic_ids": "mag_saddle",
+   "required_estimator_ids": "Risk",
+   "required_time_validity_ms": 50,
+   "support_level": "CONDITIONAL",
+   "gate": "R_t 进闭环需另设 Recall/FAR 门",
+   "fallback_state": "advisory",
+   "safe_action": "spin_rmp_advice"
+  },
+  {
+   "constraint_id": "w_core_accum",
+   "required_state_ids": "n_W(rho)",
+   "required_diagnostic_ids": "EUV",
+   "required_estimator_ids": "UPSSE",
+   "required_time_validity_ms": 500,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "PhysicsOnly",
+   "safe_action": "impurity_source_control"
+  },
+  {
+   "constraint_id": "w_transport",
+   "required_state_ids": "n_W,D_W,V_W",
+   "required_diagnostic_ids": "EUV_window",
+   "required_estimator_ids": "UPSSE_Slow",
+   "required_time_validity_ms": null,
+   "support_level": "CONDITIONAL",
+   "gate": "I^ident != 2",
+   "fallback_state": "prev_x_slow",
+   "safe_action": "no_autonomous_advised"
+  },
+  {
+   "constraint_id": "w_high_charge",
+   "required_state_ids": "n_W^q",
+   "required_diagnostic_ids": "EUV",
+   "required_estimator_ids": "UPSSE_Slow",
+   "required_time_validity_ms": null,
+   "support_level": "PARTIAL",
+   "gate": null,
+   "fallback_state": "advisory",
+   "safe_action": "autonomous_forbidden"
+  },
+  {
+   "constraint_id": "mag_ip_ramp",
+   "required_state_ids": "I_p,dI_p/dt",
+   "required_diagnostic_ids": "mag",
+   "required_estimator_ids": "FastMag",
+   "required_time_validity_ms": 1,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "SafePreset",
+   "safe_action": "pcs_inner"
+  },
+  {
+   "constraint_id": "actuator_range",
+   "required_state_ids": "u",
+   "required_diagnostic_ids": "act_telemetry",
+   "required_estimator_ids": "SafetyKernel",
+   "required_time_validity_ms": 0,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "SafePreset",
+   "safe_action": "clip_reject"
+  },
+  {
+   "constraint_id": "actuator_slew",
+   "required_state_ids": "u,u_prev",
+   "required_diagnostic_ids": "act_telemetry",
+   "required_estimator_ids": "SafetyKernel",
+   "required_time_validity_ms": 0,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "SafePreset",
+   "safe_action": "slew_clamp"
+  },
+  {
+   "constraint_id": "stale_state",
+   "required_state_ids": "all_states",
+   "required_diagnostic_ids": "all_diag",
+   "required_estimator_ids": "SafetyKernel",
+   "required_time_validity_ms": 0,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "DEGRADED",
+   "safe_action": "degrade_bypass"
+  },
+  {
+   "constraint_id": "reachability",
+   "required_state_ids": "X_phys",
+   "required_diagnostic_ids": "all_diag",
+   "required_estimator_ids": "SafetyKernel",
+   "required_time_validity_ms": 0,
+   "support_level": "FULL",
+   "gate": null,
+   "fallback_state": "Usafe_cert",
+   "safe_action": "lookup_safe_action"
+  }
+ ]
+}

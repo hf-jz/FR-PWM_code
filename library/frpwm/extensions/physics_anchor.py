@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """P0-5 Physics Anchor（plan_eval09151707 §14 五角色：initialization/constraint/
 correction/fallback/validation）。包装经典重建链（FluxMap 平衡 + point_invert LSQ），
 不是训练标签；与 FR-PWM 神经路径并行常驻，OOD/异常时接管并校验。"""

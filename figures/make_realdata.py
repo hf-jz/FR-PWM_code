@@ -74,7 +74,7 @@ print("table written: frames %d released %.1f%% refused %.1f%% fallback %d (%.1f
       % (N, 100.0 * REL / N, 100.0 * REF / N, FB, 100.0 * FB / N))
 print("median discharge release share %.3f, lowest %s at %.3f" % (med, low, shares[low]))
 
-# ---- figure: release share against the per-frame latency recorded in the log ------------
+# figure: release share against the per-frame latency recorded in the log
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -111,7 +111,7 @@ print("figure written: latency P95 min %.1f median %.1f max %.1f, release share 
       % (min(lat), st.median(lat), max(lat), min(rel), max(rel)))
 
 
-# ---- what this file claims, asserted against the log it reads ---------------------------
+# what this file claims, asserted against the log it reads
 assert N == 2400, N
 assert REL + REF == N, (REL, REF, N)
 assert 0.0 <= FB / N <= 0.2, FB

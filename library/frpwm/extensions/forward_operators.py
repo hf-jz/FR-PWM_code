@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """P0-4 Diagnostic Forward Operator 注册表（plan_eval09151707 §7 / M-02 唯一规范形式）：
 diag_id → H(x)。x=PlasmaState 最小集 {n_e(ρ): (n_flux,)}；复用冻结算子（Park 矩阵），
 TS 类=磁面 bin 直采（H=I），L_obs=Σw_i‖y_i−H_i(x)‖² 加权残差。"""

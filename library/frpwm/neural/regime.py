@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Regime Reasoning Module（RRM）——FR-PWM 2.2 功能接口冻结（plan_eval09131124）。
 
 冻结的是功能而非网络结构：

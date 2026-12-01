@@ -82,7 +82,7 @@ def eligibility(ages, idents, Qs, dep=None):
         E_u *= E.get(k, 0)
     return E, E_u
 
-# ================= 2.1.3：ODDState 五元组 + regime 时态一致性门 =================
+# 2.1.3：ODDState 五元组 + regime 时态一致性门
 @dataclass
 class ODDState:
     """ODD 数学对象（2.1.3 类型冻结）：G_ODD(ODDState)≤0。
@@ -124,7 +124,7 @@ def g_odd(oddstate, t_now, fast_feats=None, shield=None):
         notes.append(f"OOD 分数超阈 {oddstate.ood:.2f}")
     return ok and not notes, notes
 
-# ================= 2.1.3：Safety Kernel（Safe Lookup + 局部线性化 CBF-QP） =================
+# 2.1.3：Safety Kernel（Safe Lookup + 局部线性化 CBF-QP）
 class SafetyKernel:
     """Primary = Safe Lookup + 局部线性化 CBF-QP；Reachability = Offline Certification。
     离散时间 CBF：h(x_{t+1}) ≥ (1−γ)h(x_t)，h_j(x)=−g_j(x)−m_j（g_j=a_jᵀx−b_j 仿射）。
@@ -177,7 +177,7 @@ class SafetyKernel:
             return u, f"usafe_local:qp:{backend}"           # FEC-02：在线局部可行集（非完整认证集）
         return self.safe_lookup(x), "usafe_cert:lookup"     # FEC-02：离线认证安全动作集查表
 
-# ---- FEC-03 SafetyConstraintSupport：约束状态依赖与 PhysicsOnly 覆盖矩阵 ----
+# FEC-03 SafetyConstraintSupport：约束状态依赖与 PhysicsOnly 覆盖矩阵
 CONSTRAINT_SUPPORT = {  # 类别 → (Required state, PhysicsOnly 支持, 支持条件, 不支持时动作)
     "fast":    ("X_fast", True,  "state valid + geometry valid", "继续 CBF-QP"),
     "mag":     ("磁状态 q95/β_N", True,  "EFIT/磁量 freshness 满足", "继续 CBF-QP"),
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     assert E["Te"] == 1 and E["ne"] == 0 and Eu == 0          # ne: ident=2 → 禁
     E2, Eu2 = eligibility({"Te": 0.001}, {"Te": 0}, {"Te": 0.9})
     assert Eu2 == 1
-    # ---- 2.1.3 ODDState 时态门 ----
+# 2.1.3 ODDState 时态门
     od = ODDState(x_phys=dict(beta_N=1.5, q95=4.0, zeff=2.0, rad_frac=0.4),
                   regime={"ELM": 0.1, "H-mode": 0.9}, t_regime=10.0)
     ok0, n0 = g_odd(od, t_now=10.05, fast_feats=dict(mhd_amp=0.01))
@@ -223,7 +223,7 @@ if __name__ == "__main__":
     assert not ok1 and any("stale" in s for s in n1)
     ok2, n2 = g_odd(od, t_now=10.05, fast_feats=dict(mhd_amp=0.2))      # 快状态 ELM，M_t 未更新
     assert not ok2 and any("consistency" in s for s in n2)
-    # ---- 2.1.3 SafetyKernel ----
+# 2.1.3 SafetyKernel
     # 单状态 x∈R、单动作 u∈R：x' = x + 0.5u；约束 g=x−1.0≤0（b=1.0），margin m=0.1
     kern = SafetyKernel(constraints=[(np.array([1.0]), 1.0, 0.1)], u_min=[-1.0], u_max=[1.0], gamma=1.0)
     A, B, c = np.array([[1.0]]), np.array([[0.5]]), np.array([0.0])

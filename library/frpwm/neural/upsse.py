@@ -9,8 +9,8 @@
   → Zeff_phys + Zeff_AI → bayes_fuse → Z_eff ± σ → （接 World Model / MPC）
 统一损失：L = L_obs + λ1·L_CR + λ2·L_transport + λ3·L_isotope + λ4·L_consistency
             + λ5·L_uncertainty + λ6·L_recursive。
-ponytail 口径：CR 速率/PEC 表是查表插值（对 Te/ne 不可微）——∂I/∂n_q 解析可微，
-Te/ne 经 physics token 条件化进入编码器路径；Te/ne 的全可微代理属于后续升级。
+注意 CR 速率/PEC 表是查表插值，对 Te/ne 不可微；∂I/∂n_q 那一层是解析的，能反传。
+Te/ne 走 physics token 条件化进编码器，全可微代理以后再补。
 """
 import numpy as np
 import torch
@@ -32,7 +32,7 @@ class UPSSE(nn.Module):
                  regime_dim=0):
         super().__init__()
         if line_basis is not None:
-            # 物理感知识谱前端：固定参数去卷积（G 伪逆，65 线近正交 fwhm=0.15≈6σ 间隔，良态）——
+            # 物理感知识谱前端：固定参数去卷积（G 伪逆，65 线近正交 fwhm=0.15≈6σ 间隔，良态），
             # 像素域证据（train_euv 同数据：65 线特征 R²=0.85 vs 原始像素 60 样本过拟合）
             self.register_buffer("Gpinv", torch.pinverse(
                 torch.as_tensor(line_basis, dtype=torch.float32)))          # (2048,65)
@@ -49,7 +49,7 @@ class UPSSE(nn.Module):
         self.brem_enc = nn.Sequential(nn.Linear(1, 32), nn.GELU(), nn.Linear(32, d))
         self.spec_proj = nn.Linear(128, d)
         self.fuse = nn.TransformerEncoderLayer(d, 4, 192, batch_first=True, dropout=0.0)
-        # Species-specific Physics Heads（直读 [融合 z, 谱表示 h]——融合均值池化稀释
+        # Species-specific Physics Heads（直读 [融合 z, 谱表示 h]，融合均值池化稀释
         # 支路信息（Balmer 在 3-token 均值中占 1/3），实测纯标签 800ep iso 仍 22% 的瓶颈）
         dh = d + 128
         self.head_hdt = nn.Linear(dh + 128, 4)               # X_H,X_D,X_T (softmax) + B (softplus)，+Balmer 支路特征
@@ -63,7 +63,7 @@ class UPSSE(nn.Module):
         self.alpha = 0.5
         self.refine = nn.Sequential(nn.Linear(d + 128, 192), nn.GELU(), nn.Linear(192, d + 1))
         # Recursive Physics Solver 功能形式（plan_eval09131124 冻结）：
-        #   θ_{k+1} = θ_k + α_k·c_k·R_φ(θ_k, r_k, M_t)   —— 输出 (Δθ, logit c_k)，c_k=σ(·)∈(0,1)
+        #   θ_{k+1} = θ_k + α_k·c_k·R_φ(θ_k, r_k, M_t)   输出 (Δθ, logit c_k)，c_k=σ(·)∈(0,1)
         # M_t 通道：regime_dim>0 时启用（Regime Reasoning Module 上下文，默认实现见 neural/regime.py）
         self.mt_proj = nn.Linear(regime_dim, 128) if regime_dim > 0 else None
         self.register_buffer("nz_mu", torch.zeros(n_rho))
