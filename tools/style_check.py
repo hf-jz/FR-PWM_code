@@ -30,10 +30,16 @@ def check_main():
     raw, body = body_of(MAIN)
     out = {}
 
-    # 1 abstract length, journal limit is 250 words for PST
-    i = body.index("Estimation is usually judged")
-    j = body.index("\\noindent\\textbf{Keywords")
+    # 1 abstract length, 300 words by the IOP guidance
+    if "\\begin{abstract}" in body:
+        i = body.index("\\begin{abstract}") + len("\\begin{abstract}")
+        j = body.index("\\end{abstract}")
+    else:
+        i = body.index("\\textbf{Abstract}")
+        i = body.index("\\noindent", i)
+        j = body.index("\\noindent\\textbf{Keywords")
     abstract = body[i:j]
+    abstract = _drop_macro(abstract, "footnote").strip()
     out["abstract_words"] = words(abstract)
 
     # 2 keywords
@@ -121,6 +127,26 @@ def check_anonymous():
         for m in re.finditer(re.escape(pat), body):
             hits.append((pat, body[max(0, m.start() - 50):m.end() + 30].replace("\n", " ")[:90]))
     return {"present": True, "identifying_hits": hits}
+
+
+def _drop_macro(text, name):
+    """Remove \\name{...} with brace matching: a footnote now contains a \\url{{...}} and the
+    non-greedy form stopped at the inner closing brace, leaving it counted as abstract."""
+    out, i, pat = [], 0, "\\" + name + "{"
+    while True:
+        j = text.find(pat, i)
+        if j < 0:
+            out.append(text[i:])
+            return "".join(out)
+        out.append(text[i:j])
+        depth, k = 1, j + len(pat)
+        while k < len(text) and depth:
+            if text[k] == "{":
+                depth += 1
+            elif text[k] == "}":
+                depth -= 1
+            k += 1
+        i = k
 
 
 def main():

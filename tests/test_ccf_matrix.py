@@ -58,8 +58,9 @@ def t_observer_plus_mpc():
     assert s["health"]["safety"] == "ok" and s["health"]["control"].startswith("fault")
     assert s["degrade"] >= 0                                  # 系统未崩，降级语义在
 
-for n, f in list(globals().items()):
-    if n.startswith("t_"):
-        check(n[2:], f)
-print(f"\n{len(PASS)} PASS / {len(FAIL)} FAIL")
-sys.exit(1 if FAIL else 0)
+if __name__ == "__main__":
+    for n, f in list(globals().items()):
+        if n.startswith("t_"):
+            check(n[2:], f)
+    print(f"\n{len(PASS)} PASS / {len(FAIL)} FAIL")
+    sys.exit(1 if FAIL else 0)

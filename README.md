@@ -98,5 +98,7 @@ Table 7 of the paper names the record (A1--A15) behind each figure and table.
 ## Regenerate
 
 Each figure script reads its record from `artefacts/` and asserts the values it plots, so a mismatch stops
-it instead of producing a plausible figure. `tools/verify_numbers.py` is the gate used in the build: it
-is part of the paper's build tree and is not shipped here; `tools/check_manifest.py` is the self-contained check.
+it instead of producing a plausible figure. `tools/verify_numbers.py` is the gate used in the build: it re-derives every printed number
+from its record and fails when the text drifts from it. It needs the archive tree that holds the stage
+directories (`FRPWM_RESULTS` points at the record root); `tools/check_manifest.py` and
+`tools/recompute_records.py` are the self-contained checks.
