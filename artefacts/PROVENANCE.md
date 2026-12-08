@@ -53,6 +53,7 @@ recomputes what the archived files themselves determine, and passes 19 checks:
 | `A5_MAST_60Shot_Replay_postlock` | per-shot passes add up to the total; failing names match the rows; every shot ran the same number of checks |
 | `A27_Real_Spectra_Search` | a conclusion, a method and a closing condition are stated |
 | `A28_World_Ablation` | `source_code/stage71_world_ablation.py` |
+| `A29_STRAHL_Cases` | `figures/make_strahl_table.py` (reads the record, writes the table) |
 
 That is weaker than a producer: it cannot regenerate the data, only show that the record is internally
 consistent and that the numbers the manuscript quotes are the ones in the file.

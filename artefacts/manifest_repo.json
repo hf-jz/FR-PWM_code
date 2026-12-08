@@ -1,5 +1,5 @@
 {
- "files": 105,
+ "files": 106,
  "entries": [
   {
    "path": "A11_Rollout/t3e4_rollout.json",
@@ -330,6 +330,11 @@
    "path": "A28_World_Ablation/world_ablation.json",
    "bytes": 1832,
    "sha256": "5ab08c97c97d66882eb00e0455843507198eaa13c079a4b0ba2633989248cf50"
+  },
+  {
+   "path": "A29_STRAHL_Cases/strahl_comparison.csv",
+   "bytes": 201043,
+   "sha256": "d4d84a31e63dbed3f1d7f4f538b1730eb43c47e8f750a66eda9dd96546dab66a"
   },
   {
    "path": "A3_A4_Identifiability/ident4/ident4_report.json",

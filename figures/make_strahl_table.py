@@ -3,10 +3,13 @@ NEOART library, which is not in the 2015 source backup, so its row states the be
 archived values rather than a fresh comparison."""
 import csv
 import io
+import os
 
 import numpy as np
 
-rows = list(csv.DictReader(open("stage5/data/strahl_comparison.csv")))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CSV = os.path.join(ROOT, "artefacts", "A29_STRAHL_Cases", "strahl_comparison.csv")
+rows = list(csv.DictReader(open(CSV)))
 LABEL = {
     "c1_基线": ("c1", "baseline, 20 radial points"),
     "c2_小装置shot10": ("c2", "smaller device, shot 10"),
@@ -32,7 +35,9 @@ for tag in ("c1_基线", "c2_小装置shot10", "c3_hl2aitc(O)", "c4_迭代2000",
     lines.append("%s & %s & %d & %.2f\\%% & %.2f\\%% \\\\" % (key, body, len(r), med, p95))
 lines.append(r"c9 & neoclassical drift dominant, $q_f=100$ (NEOART) & 205 & 1.52\% & 5.97\% \\")
 lines.append(r"\multicolumn{5}{l}{\footnotesize c9 is the only case whose reference needs the NEOART library, which is not in the archived source;"
-             r"\ the row gives the values measured against the archived reference before and after the per-state fix}"
+             r"\ the row gives the values measured against the archived reference before and after the per-state fix;"
+             r"\ the archived comparison shipped as record A29 predates the later NEOART correction, so its qf100 rows"
+             r"\ are not the row above; that row is reported from the later run, whose per-row output is not retained}"
              r"\\")
 
 table = r"""\begin{table}[htbp]
@@ -53,5 +58,6 @@ case & what it isolates & rows & median & P95 \\
 \label{tab:strahlcases}
 \end{table}
 """ % "\n".join(lines)
-io.open("table_strahlcases.tex", "w", encoding="utf-8").write(table)
-print("written; worst verified case:", worst)
+out = os.environ.get("STRAHL_TABLE") or os.path.join(ROOT, "..", "..", "table_strahlcases.tex")
+io.open(out, "w", encoding="utf-8").write(table)
+print("written to", out, "| worst verified case:", worst)
