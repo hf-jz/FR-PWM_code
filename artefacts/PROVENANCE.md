@@ -52,6 +52,7 @@ recomputes what the archived files themselves determine, and passes 19 checks:
 | `A20_Closed_Loop` | released share follows from the counts; no cell releases more than its admissible count; the core stays inside the band |
 | `A5_MAST_60Shot_Replay_postlock` | per-shot passes add up to the total; failing names match the rows; every shot ran the same number of checks |
 | `A27_Real_Spectra_Search` | a conclusion, a method and a closing condition are stated |
+| `A28_World_Ablation` | `source_code/stage71_world_ablation.py` |
 
 That is weaker than a producer: it cannot regenerate the data, only show that the record is internally
 consistent and that the numbers the manuscript quotes are the ones in the file.

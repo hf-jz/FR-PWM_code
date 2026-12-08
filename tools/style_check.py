@@ -11,7 +11,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAIN = os.path.join(ROOT, "..", "..", "frpwm_pst.tex")
+MAIN = os.environ.get("FRPWM_MAIN") or os.path.join(ROOT, "..", "..", "frpwm_pst.tex")
 SUPP = os.path.join(ROOT, "..", "..", "frpwm_supp.tex")
 
 
@@ -55,6 +55,15 @@ def check_main():
         return not re.search(r"[.,]\s*$", re.sub(r"\\label\{[^}]*\}", "", inner).strip())
     eqs = [b for b in blocks if _bad(b)]
     out["equations_without_punctuation"] = len(eqs)
+
+    # 4 equation references are named, not bare: IOP prints "equation (3)", and a bare "(3)"
+    # in a paper whose citations are bracketed is read as a citation by a referee in a hurry
+    bare = []
+    for m in re.finditer(r"\(\\(?:ref|eqref)\{eq:[^}]*\}\)", body):
+        pre = body[max(0, m.start() - 14):m.start()]
+        if not (pre.endswith("equation~") or pre.endswith("Equations~") or pre.endswith("and~")):
+            bare.append(body[:m.start()].count("\n") + 1)
+    out["bare_equation_references"] = len(bare)
 
     # 4 unit spacing: number then unit, either "~" (correct) or a plain space
     plain = re.findall(r"\b\d+(?:\.\d+)? (ms|eV|mA|keV|MV|T|m|s|mm|cm|Hz|kHz)\b", body)
@@ -159,6 +168,9 @@ def main():
         fails.append("fewer than three keywords")
     if m["equations_without_punctuation"]:
         fails.append("%d equations end without punctuation" % m["equations_without_punctuation"])
+    if m.get("bare_equation_references"):
+        fails.append("%d equation references are not written as \"equation (n)\""
+                     % m["bare_equation_references"])
     if m["units_with_plain_space"]:
         fails.append("%d units separated by a plain space instead of a tie" % m["units_with_plain_space"])
     if m["percent_signs"]:

@@ -1,6 +1,6 @@
 # FR-PWM: code and archived records
 
-Code and the A1-A27 records behind every quantitative claim in the manuscript.
+Code and the A1-A28 records behind every quantitative claim in the manuscript.
 
 | folder | content |
 |---|---|
@@ -12,7 +12,7 @@ Code and the A1-A27 records behind every quantitative claim in the manuscript.
 | `source_code/` | the study scripts kept from the development tree: ablation, P0 audits, certified hold, independent generator, common mode, review checks. They expect `frpwm/tests/results`; see `artefacts/PROVENANCE.md` |
 | `tests/` | the end-to-end checks: 12-step physical chain, common-cause failure injection, core contraction measurement, real-shot demo, diagnostic ablation, full flow, HIL bench, four observation sets |
 | `configs/`, `environment/` | the safety-constraint registry and the environment record |
-| `artefacts/` | the A1-A27 records, a SHA-256 manifest, the recomputed summaries and `PROVENANCE.md`, which maps each record to the script that wrote it |
+| `artefacts/` | the A1-A28 records, a SHA-256 manifest, the recomputed summaries and `PROVENANCE.md`, which maps each record to the script that wrote it |
 
 Released under the MIT licence; see `LICENSE`.
 
@@ -93,7 +93,7 @@ python3 tools/audit_independent.py            # recomputes A22 without importing
 ```
 
 It verifies every file under `artefacts/` against the digest recorded in `artefacts/manifest.json`.
-Table 7 of the paper names the record (A1--A15) behind each figure and table.
+The paper's record paragraph names the nodes it cites (A1--A3, A14, A15, A27 and A28); `artefacts/PROVENANCE.md` maps every node to the script that wrote it.
 
 ## Regenerate
 
