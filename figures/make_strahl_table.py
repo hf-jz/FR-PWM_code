@@ -34,7 +34,7 @@ for tag in ("c1_基线", "c2_小装置shot10", "c3_hl2aitc(O)", "c4_迭代2000",
         worst = (med, key)
     lines.append("%s & %s & %d & %.2f\\%% & %.2f\\%% \\\\" % (key, body, len(r), med, p95))
 lines.append(r"c9 & neoclassical drift dominant, $q_f=100$ (NEOART) & 205 & 1.52\% & 5.97\% \\")
-lines.append(r"\multicolumn{5}{l}{\footnotesize c9 is the only case whose reference needs the NEOART library, which is not in the archived source;"
+lines.append(r"\multicolumn{5}{@{}p{\linewidth}@{}}{\footnotesize c9 is the only case whose reference needs the NEOART library, which is not in the archived source;"
              r"\ the row gives the values measured against the archived reference before and after the per-state fix;"
              r"\ the archived comparison shipped as record A29 predates the later NEOART correction, so its qf100 rows"
              r"\ are not the row above; that row is reported from the later run, whose per-row output is not retained}"
