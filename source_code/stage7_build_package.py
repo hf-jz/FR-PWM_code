@@ -126,9 +126,7 @@ PST_FILES = {
     "A15_QP_Safety": [(os.path.join(DATA, "hil_step_logs.csv"), "hil_step_logs.csv")],
 }
 
-SOURCE = ["verify_numbers.py", "audit_fig_tables.py", "stage7_recount.py", "stage7_recount2.py",
-          "stage7_recount3.py", "stage7_recount4.py", "stage7_latency.py", "stage7_wordfix.py",
-          "stage7_docx_probe.py", "stage7_build_package.py", "stage7_docx_stray.py", "stage7_pkg_check.py", "stage8_related.py", "stage8_fitpage.py", "stage9_stats.py", "stage9_stats_text.py", "stage10_ablation.py", "stage10_ablation_text.py", "stage11_baseline_bench.py", "stage11_baseline_text.py", "stage14_p0_blind.py", "stage14_p0_cbf.py", "stage14_p0_audit.py", "stage14_total_ident.py", "stage15_review_fixes.py", "stage16_lines_inventory.py", "stage16_sixline.py", "stage16_text.py", "stage17_certified_hold.py", "stage18_indep_gen.py", "stage19_text.py", "stage20_common_mode.py", "stage21_check_refs.py", "stage22_review_fixes.py", "stage23_review_audit.py", "test_multiline.py", "_mkword_post.py"]
+SOURCE = ["verify_numbers.py", "audit_fig_tables.py", "stage7_recount.py", "stage7_recount2.py", "stage7_recount3.py", "stage7_recount4.py", "stage7_latency.py", "stage7_build_package.py", "stage7_pkg_check.py", "stage9_stats.py", "stage10_ablation.py", "stage11_baseline_bench.py", "stage14_p0_blind.py", "stage14_p0_cbf.py", "stage14_p0_audit.py", "stage14_total_ident.py", "stage16_lines_inventory.py", "stage16_sixline.py", "stage17_certified_hold.py", "stage18_indep_gen.py", "stage20_common_mode.py", "test_multiline.py"]
 SOURCE_S12 = ["fairmast_zarr.py", "campaign_replay.py", "stage12_real_spectra.py",
               "stage12_real_summary.py", "stage12_mast_probe.py", "repair_frames.py"]
 FIGGEN = ["make_fig3.py", "make_fig4.py", "make_fig5.py", "make_fig7.py", "make_fig8_ablate.py",

@@ -36,9 +36,11 @@ and `SPEC2CONC`; without them the script stops naming the variable rather than s
 
 ## What runs with nothing installed
 
-Measured by running every script in a clean environment with the external-data variables unset: **18 of the
-34 scripts run to completion**. The other sixteen fall into named groups, and each stops with a sentence
-naming what is missing rather than substituting data.
+Two groups, and the second is named rather than counted: scripts that need nothing beyond `numpy`, and
+scripts that stop with a sentence naming the missing variable instead of substituting data. The
+`examples/` directory is the first group in its entirety — eight files, each implementing one equation
+or one decision rule and asserting the number the paper prints; `examples/README.md` gives the loop that
+runs them. The table below lists the second group by dependency.
 
 | group | scripts | what is missing |
 |---|---|---|
@@ -56,7 +58,7 @@ naming what is missing rather than substituting data.
 |---|---|---|
 | 98 | files in the archived record package (71 legacy paths removed; they named files that were never shipped) | (`artefacts/manifest.json`, field `files`) | `tools/check_manifest.py`, which now checks this manifest too |
 | 100 | files tracked in the repository manifest (`artefacts/manifest_repo.json`) | `tools/check_manifest.py`, which checks both manifests and prints "200 entries checked across both manifests, 0 problems" |
-| 21 of 41 | scripts that run with no external data | the table above; `analysis/sdtif_run.py --skip-plasma` needs nothing at all |
+| 8 of 8 | files in `examples/` that run with nothing installed | the loop in `examples/README.md`; each asserts a printed value |
 
 The canonical check is `python3 tools/check_manifest.py`: it verifies every file in both manifests against
 its digest, reports a missing file as a problem rather than skipping it, and exits non-zero on any mismatch. The record count is a property of the archive and the script count a property of the environment, so all three are stated rather than reconciled.
