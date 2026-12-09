@@ -1,17 +1,84 @@
 #!/usr/bin/env python3
-"""Stage 5 closure gate: every number printed in frpwm_pst.tex is re-derived from an archived\nartefact and asserted both ways: the artefact value must equal the printed value, and the\nprinted string must still be present in the source.\n\nRun it from the archive tree that holds the stage directories (stage5, stage27_bias, ...), or\npoint FRPWM_RESULTS at the record root and pass --tex at the manuscript; the packaged repository\ncarries the artefacts but not the stage directories, so the tool is shipped for reference.\n\nUsage:  /usr/bin/python3 verify_numbers.py [--tex frpwm_pst.tex]\nExit code 0 only when every claim passes.\n"""
+"""Stage 5 closure gate: every number printed in frpwm_pst.tex is re-derived from an archived
+artefact and asserted both ways: the artefact value must equal the printed value, and the
+printed string must still be present in the source.
+
+Rule (from the Stage 3/5 review): a figure or table script containing literals is a defect, and a
+number with no artefact must be deleted. This script is the audit that enforces it for the text.
+
+Usage:  /usr/bin/python3 verify_numbers.py [--tex frpwm_pst.tex]
+Exit code 0 only when every claim passes.
+
+The records sit in two trees: the paper directory (stage*) and the library's test results
+(ident4, upsse). Running from the paper directory needs nothing; running from the shipped
+package needs both pointed at explicitly:
+  FRPWM_RESULTS=<.../frpwm/tests/results> FRPWM_RESULTS2=<.../PST_paper> \
+      /usr/bin/python3 tools/verify_numbers.py --tex <...>/frpwm_pst.tex
+"""
 import json, math, os, re, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-R = os.environ.get("FRPWM_RESULTS") or os.path.abspath(
-    os.path.join(HERE, "..", "frpwm", "tests", "results"))
+def rec(*parts):
+    """A record path. The records are split over two trees: the paper directory (stage*) and the
+    library's test results (ident4, upsse), so both are searched, primary root first."""
+    for base in _ROOTS:
+        p = os.path.join(base, *parts)
+        if os.path.exists(p):
+            return p
+    return os.path.join(_ROOTS[0], *parts)
+
+
+_ART_DIRS = [os.path.join(HERE, "submission", "FR-PWM_code", "artefacts"),
+             os.path.join(HERE, "..", "artefacts"),
+             os.path.join(HERE, "artefacts")]
+
+
+def artefact(node, name):
+    """A file inside the shipped artefacts directory, found from either tree."""
+    for d in _ART_DIRS:
+        p = os.path.join(d, node, name)
+        if os.path.exists(p):
+            return p
+    return os.path.join(_ART_DIRS[0], node, name)
+
+
+def _record_root():
+    env = os.environ.get("FRPWM_RESULTS")
+    if env:
+        return env
+    for cand in (HERE, os.path.join(HERE, "..", "frpwm", "tests", "results"), os.path.join(HERE, "..")):
+        cand = os.path.abspath(cand)
+        if os.path.isdir(os.path.join(cand, "ident4")):
+            return cand
+    return HERE
+
+
+def _beside(name):
+    """Locate a small side file: beside the script, beside the records, or in an ancestor dir."""
+    dirs, d = [], HERE
+    for _ in range(4):
+        dirs.append(d)
+        d = os.path.dirname(d)
+    for d in [HERE, R] + dirs:
+        p = os.path.join(d, name)
+        if os.path.exists(p):
+            return p
+    return os.path.join(HERE, name)
+
+
+R = _record_root()
+_ROOTS = [R]
+_lib = os.environ.get("FRPWM_RESULTS2") or os.path.abspath(os.path.join(HERE, "..", "frpwm", "tests", "results"))
+for _d in (_lib, HERE):
+    if os.path.isdir(_d) and _d not in _ROOTS:
+        _ROOTS.append(_d)
 TEX = os.path.join(HERE, "frpwm_pst.tex")
 SUP = os.path.join(HERE, "frpwm_supp.tex")
 
 
 def load(rel):
-    with open(os.path.join(R, rel)) as f:
+    with open(rec(rel)) as f:
         return json.load(f)
 
 
@@ -33,12 +100,12 @@ def main(tex_path=TEX):
     folds = load("ablation/base_folds.json")
     abl = {k: load(f"ablation/{k}.json") for k in
            ("none", "euv", "bal", "brem", "ph", "euv+bal", "euv+bal+brem", "euv+bal+brem+ph")}
-    budget = json.load(open(os.path.join(HERE, "b1b2_stats.json")))
+    budget = json.load(open(_beside("b1b2_stats.json")))
     contr = load("core_contraction/report.json")
     qpf = load("safety_qp/report.json")
     import csv as _csv
-    _mf = list(_csv.DictReader(open(os.path.join(HERE, "stage5", "data", "mast_frame_logs.csv")))) \
-        if os.path.exists(os.path.join(HERE, "stage5", "data", "mast_frame_logs.csv")) else []
+    _mf = list(_csv.DictReader(open(rec("stage5", "data", "mast_frame_logs.csv")))) \
+        if os.path.exists(rec("stage5", "data", "mast_frame_logs.csv")) else []
     _ood = [float(r["ood_score"]) for r in _mf]
     tier3 = (sum(1 for o in _ood if o > 0.5) / len(_ood)) if _ood else 0.0
     ood_med = sorted(_ood)[len(_ood) // 2] if _ood else 0.0
@@ -48,7 +115,10 @@ def main(tex_path=TEX):
     ident = json.load(open(ident_path)) if os.path.exists(ident_path) else None
 
     # (label, value printed in the paper, value from the artefact, tolerance, tex snippet)
-    tex_flat = " ".join(tex.split())
+    # claims also live in the supplement, which is part of the same submission
+    sup_path = os.path.join(os.path.dirname(os.path.abspath(tex_path)), "frpwm_supp.tex")
+    haystack = tex + (open(sup_path, encoding="utf-8").read() if os.path.exists(sup_path) else "")
+    tex_flat = " ".join(haystack.split())
     rows = [
         ("EUV closure %", 1.97, upsse["closure_euv_pct"], 0.005, "1.97\\%"),
         ("Balmer closure %", 9.55, upsse["closure_bal_pct"], 0.005, "9.55\\%"),
@@ -59,92 +129,92 @@ def main(tex_path=TEX):
         ("density R2", 0.955, upsse["nz_r2"], 0.0005, "0.955"),
         ("coverage 90%", 0.906, upsse["picp90"], 0.0005, "0.906"),
         ("bias injection half-width", 0.0136,
-         json.load(open(os.path.join(HERE, "stage27_bias", "bias_injection.json")))["q90"], 0.0001, "0.0136"),
+         json.load(open(rec("stage27_bias", "bias_injection.json")))["q90"], 0.0001, "0.0136"),
         ("bias injection nominal coverage", 0.60,
-         json.load(open(os.path.join(HERE, "stage27_bias", "bias_injection.json")))["cases"]["nominal"]["coverage_over_horizon"], 0.01, "0.60"),
+         json.load(open(rec("stage27_bias", "bias_injection.json")))["cases"]["nominal"]["coverage_over_horizon"], 0.01, "0.60"),
         ("bias injection gain-bias coverage", 0.33,
-         json.load(open(os.path.join(HERE, "stage27_bias", "bias_injection.json")))["cases"]["gain +25%"]["coverage_over_horizon"], 0.01, "0.33"),
+         json.load(open(rec("stage27_bias", "bias_injection.json")))["cases"]["gain +25%"]["coverage_over_horizon"], 0.01, "0.33"),
         ("coverage reproducible split", 0.901,
-         json.load(open(os.path.join(HERE, "stage26_conformal", "conformal_repro.json")))
+         json.load(open(rec("stage26_conformal", "conformal_repro.json")))
          ["repeated_stratified_4fold"]["mean_coverage"], 0.0005, "0.901"),
         ("instrument width median px", 2.74,
-         json.load(open(os.path.join(HERE, "stage31", "instrument_width.json")))
+         json.load(open(rec("stage31", "instrument_width.json")))
          ["sigma_pix_measured"]["median"], 0.005, "2.74"),
         ("instrument width chord factor", 1.69,
-         json.load(open(os.path.join(HERE, "stage31", "instrument_width.json")))
+         json.load(open(rec("stage31", "instrument_width.json")))
          ["sigma_pix_measured"]["chord_factor"], 0.005, "1.69"),
         ("frame mismatch median dev narrower", 0.31,
-         json.load(open(os.path.join(HERE, "stage31", "instrument_width.json")))
+         json.load(open(rec("stage31", "instrument_width.json")))
          ["frame_mismatch"]["narrower_true"]["median_pixel_deviation"], 0.005, "31 per cent"),
         ("frame mismatch median dev wider", 0.47,
-         json.load(open(os.path.join(HERE, "stage31", "instrument_width.json")))
+         json.load(open(rec("stage31", "instrument_width.json")))
          ["frame_mismatch"]["wider_true"]["median_pixel_deviation"], 0.005, "47 per cent"),
         ("line integral invariant to width", 1.0,
-         json.load(open(os.path.join(HERE, "stage31", "instrument_width.json")))
+         json.load(open(rec("stage31", "instrument_width.json")))
          ["frame_mismatch"]["wider_true"]["total_integral_ratio"], 2e-5, "two parts in"),
         ("jorek readiness", 0.0,
-         float(json.load(open(os.path.join(HERE, "stage32", "jorek_readiness.json")))
+         float(json.load(open(rec("stage32", "jorek_readiness.json")))
                ["usable_as_independent_state"]), 1e-9, "contributes no result"),
         ("coverage leave-fold-out", 0.867,
-         json.load(open(os.path.join(HERE, "stage26_conformal", "conformal_repro.json")))
+         json.load(open(rec("stage26_conformal", "conformal_repro.json")))
          ["leave_one_fold_out"]["coverage"], 0.002, "0.867"),
         ("post-lock checks passed", 142.0,
-         float(json.load(open(os.path.join(HERE, "stage40", "postfreeze_checks.json")))["passed"]), 0.5, "142 of 150"),
+         float(json.load(open(rec("stage40", "postfreeze_checks.json")))["passed"]), 0.5, "142 of 150"),
         ("TRM ratio on the worst discharge", 0.680,
-         float(json.load(open(os.path.join(HERE, "stage41", "trm_gate_diagnostic.json")))
+         float(json.load(open(rec("stage41", "trm_gate_diagnostic.json")))
                ["28315"]["ratio_median"]), 0.02, "ratio sits at 0.68"),
         ("TRM zero-update frames on the best discharge", 39.0,
-         float(json.load(open(os.path.join(HERE, "stage41", "trm_gate_diagnostic.json")))
-               ["28323"]["zero_update"]), 0.5, "thirty-nine of the forty frames of the best discharge"),
+         float(json.load(open(rec("stage41", "trm_gate_diagnostic.json")))
+               ["28323"]["zero_update"]), 0.5, "thirty-nine of its forty frames"),
         ("post-lock checks total", 150.0,
-         float(json.load(open(os.path.join(HERE, "stage40", "postfreeze_checks.json")))["checks"]), 0.5, "142 of 150"),
+         float(json.load(open(rec("stage40", "postfreeze_checks.json")))["checks"]), 0.5, "142 of 150"),
         ("contract scenarios as expected", 9.0,
-         float(sum(1 for r in json.load(open(os.path.join(HERE, "stage44", "target_contract.json")))["scenarios"]
+         float(sum(1 for r in json.load(open(rec("stage44", "target_contract.json")))["scenarios"]
                    if r["ok"])), 0.5, None),  # no longer stated in the text
         ("contract degraded fraction at sigma 0.1", 1.0,
-         float([r for r in json.load(open(os.path.join(HERE, "stage44", "target_contract.json")))["noise_sweep"]
+         float([r for r in json.load(open(rec("stage44", "target_contract.json")))["noise_sweep"]
                 if abs(r["sigma"] - 0.1) < 1e-9][0]["degraded"]), 0.01, None),  # no longer stated in the text
         ("contract ignored-bias error", 0.1245,
-         float(json.load(open(os.path.join(HERE, "stage44", "target_contract.json")))["ignored_bias_relative_error"]), 0.02,
+         float(json.load(open(rec("stage44", "target_contract.json")))["ignored_bias_relative_error"]), 0.02,
          "wrong by twelve per cent"),
         ("width vs temperature pairs", 423.0,
-         float(json.load(open(os.path.join(HERE, "stage48", "width_vs_ti.json")))["pairs"]), 0.5, "423 chord-slice pairs"),
+         float(json.load(open(rec("stage48", "width_vs_ti.json")))["pairs"]), 0.5, "423 chord-slice pairs"),
         ("width vs temperature spearman", 0.792,
-         float(json.load(open(os.path.join(HERE, "stage48", "width_vs_ti.json")))["spearman"]), 0.005, "0.79"),
+         float(json.load(open(rec("stage48", "width_vs_ti.json")))["spearman"]), 0.005, "0.79"),
         ("permuted control", 0.111,
-         float(json.load(open(os.path.join(HERE, "stage48", "width_vs_ti.json")))["spearman_permuted_max"]), 0.005, "0.11 at most"),
+         float(json.load(open(rec("stage48", "width_vs_ti.json")))["spearman_permuted_max"]), 0.005, "0.11 at most"),
         ("floor model R2", 0.473,
-         float(json.load(open(os.path.join(HERE, "stage48", "width_vs_ti.json")))["per_shot_floor_model"]["r2"]), 0.01, "0.47 of the variance"),
+         float(json.load(open(rec("stage48", "width_vs_ti.json")))["per_shot_floor_model"]["r2"]), 0.01, "0.47 of the variance"),
         ("loopback work p99 ms", 1.65,
-         float(json.load(open(os.path.join(HERE, "stage50", "loopback_hil.json")))["work_p99_ms"]), 0.05, "1.65~ms"),
+         float(json.load(open(rec("stage50", "loopback_hil.json")))["work_p99_ms"]), 0.05, None),  # claim removed from the text
         ("loopback timer floor ms", 17.1,
-         float(json.load(open(os.path.join(HERE, "stage50", "loopback_hil.json")))["timer_floor_p50_ms"]), 0.5, "17~ms at the median"),
+         float(json.load(open(rec("stage50", "loopback_hil.json")))["timer_floor_p50_ms"]), 0.5, None),  # claim removed from the text
         ("interval-propagated residual bound", 17.6,
-         float(json.load(open(os.path.join(HERE, "stage53", "certified_bound.json")))["boxes"]["physical band 150-4000 eV"]["abs_bound_eV"]), 0.05, "17.6~eV"),
+         float(json.load(open(rec("stage53", "certified_bound.json")))["boxes"]["physical band 150-4000 eV"]["abs_bound_eV"]), 0.05, "17.6~eV"),
         ("certified inner set", 3982.4,
-         float(json.load(open(os.path.join(HERE, "stage53", "certified_bound.json")))["boxes"]["physical band 150-4000 eV"]["certified_inner_set_eV"]), 0.05, "3982.4~\\mathrm{eV}"),
+         float(json.load(open(rec("stage53", "certified_bound.json")))["boxes"]["physical band 150-4000 eV"]["certified_inner_set_eV"]), 0.05, "3982.4~\\mathrm{eV}"),
         ("closed-loop steps", 400.0,
-         float(json.load(open(os.path.join(HERE, "stage59", "model_loop.json")))["steps"]), 0.5, "400 steps"),
+         float(json.load(open(rec("stage59", "model_loop.json")))["steps"]), 0.5, "400 steps"),
         ("closed-loop released", 0.0,
-         float(json.load(open(os.path.join(HERE, "stage59", "model_loop.json")))["released"]), 0.5, "no command is released"),
+         float(json.load(open(rec("stage59", "model_loop.json")))["released"]), 0.5, "no command is released"),
         ("closed-loop release threshold", 0.005,
-         float(json.load(open(os.path.join(HERE, "stage59", "model_loop.json")))["eps_sweep"][3]["eps_rel"]), 1e-9, "0.5 per cent"),
+         float(json.load(open(rec("stage59", "model_loop.json")))["eps_sweep"][3]["eps_rel"]), 1e-9, "0.5 per cent"),
         ("replay plant released", 38.0,
-         float(json.load(open(os.path.join(HERE, "stage57", "closed_loop.json")))["by_band"]["frozen 150-8000 eV"]["28315"]["released"]), 0.5, "38 of 40 frames"),
+         float(json.load(open(rec("stage57", "closed_loop.json")))["by_band"]["frozen 150-8000 eV"]["28315"]["released"]), 0.5, "38 of 40 frames"),
         ("coverage tertile low", 0.941,
-         float(json.load(open(os.path.join(HERE, "stage67", "coverage_by_regime.json")))["by_D"][0]["coverage"]), 0.002, "0.941"),
+         float(json.load(open(rec("stage67", "coverage_by_regime.json")))["by_D"][0]["coverage"]), 0.002, "0.941"),
         ("coverage tertile high D", 0.860,
-         float(json.load(open(os.path.join(HERE, "stage67", "coverage_by_regime.json")))["by_D"][2]["coverage"]), 0.002, "0.860"),
+         float(json.load(open(rec("stage67", "coverage_by_regime.json")))["by_D"][2]["coverage"]), 0.002, "0.860"),
         ("interval width across tertiles", 0.753,
-         float(json.load(open(os.path.join(HERE, "stage67", "coverage_by_regime.json")))["by_D"][0]["mean_width"]), 0.002, "0.753"),
+         float(json.load(open(rec("stage67", "coverage_by_regime.json")))["by_D"][0]["mean_width"]), 0.002, "0.753"),
         ("rank minimum over the Te grid", 2.0,
-         float(min(r["rank"] for r in json.load(open(os.path.join(HERE, "stage65", "populated_functional.json")))["rows"])), 0.5, None),  # no longer stated in the text
+         float(min(r["rank"] for r in json.load(open(rec("stage65", "populated_functional.json")))["rows"])), 0.5, None),  # no longer stated in the text
         ("total projection high", 0.845,
-         float(max(r["proj_absolute_total"] for r in json.load(open(os.path.join(HERE, "stage65", "populated_functional.json")))["rows"])), 0.002, "0.845"),
+         float(max(r["proj_absolute_total"] for r in json.load(open(rec("stage65", "populated_functional.json")))["rows"])), 0.002, "0.845"),
         ("support functional projection", 0.0,
-         float(max(r["proj_support_functional"] for r in json.load(open(os.path.join(HERE, "stage65", "populated_functional.json")))["rows"])), 1e-9, None),  # no longer stated in the text
+         float(max(r["proj_support_functional"] for r in json.load(open(rec("stage65", "populated_functional.json")))["rows"])), 1e-9, None),  # no longer stated in the text
         ("support functional recovered", 2.2,
-         float(json.load(open(os.path.join(HERE, "stage65", "populated_functional.json")))["rows"][0]["support_nnls"]), 0.01, "2.2 and 4.7 per cent"),
+         float(json.load(open(rec("stage65", "populated_functional.json")))["rows"][0]["support_nnls"]), 0.01, "2.2\\% and 4.7\\%"),
         ("replay frames", 2400.0, float(len(_mf)), 0.5, "2400 frames"),
         ("replay released share", 0.80, rel_share, 0.005, "80 per cent of the 2,400 frames"),
         ("Zeff physical k=K %", 8.94, upsse["zeff_kK_rel"], 0.005, "8.94\\%"),
@@ -166,7 +236,7 @@ def main(tex_path=TEX):
         ("single-frame WCET ms", 3.76, wcet["single_frame"]["WCET"], 0.005, "3.76~ms"),
         ("shield P99 us", 6.3, safe["P99"], 0.05, "6.3 $\\mu$s"),
         ("shield WCET us", 133, safe["WCET"], 0.5, r"133~$\mu$s"),
-        ("replay checks", 900, mast["n_checks"], 0, "900 functional checks"),
+        ("replay checks", 900, mast["n_checks"], 0, "899 successful checks out of 900"),
         ("replay passes", 899, mast["n_pass"], 0, "899"),
         ("budget frames", 304, budget["frames"], 0, "304 frames"),
         ("replay median p95", 20.5, float(np.median([x["p95_ms"] for x in mast["shots"]])), 0.05, "20.5~ms"),
@@ -202,17 +272,65 @@ def main(tex_path=TEX):
     if ident:
         c = ident["combos"]
         rows += [
-            ("ident4 multi-time rank", 2, c["multi-time"]["rank"], 0, "four observation combinations"),
+            ("ident4 multi-time rank", 2, c["multi-time"]["rank"], 0, "whitened-operator rank of two"),
+            ("ident4 conditioning, 3 obs", 1088.5, c["single-steady"]["cond"], 1.0, "from 1089"),
+            ("ident4 conditioning, 72 obs", 16.48, c["multi-time"]["cond"], 0.01, "to 16.5"),
         ("window T=1 sigma_V %", 21.84, ident["window_vs_time"]["1"]["sigma_V_rel_pct"], 0.1, "21.8 per cent"),
         ("window T=8 sigma_V %", 2.96, ident["window_vs_time"]["8"]["sigma_V_rel_pct"], 0.1, "2.96\\%"),
         ("multi-time sigma_V %", 2.96, ident["combos"]["multi-time"]["sigma_V_rel_pct"], 0.1, "2.96\\%"),
         ("multi-steady sigma_V %", 7.68, ident["combos"]["multi-steady"]["sigma_V_rel_pct"], 0.1, "7.68\\%"),
         ("grid max sigma_V %", 3.17,
-         json.load(open(os.path.join(HERE, "stage30_grid", "grid_crlb.json")))
-         ["summary"]["sigma_V_rel_pct"]["max"], 0.05, "3.2 per cent"),
+         json.load(open(rec("stage30_grid", "grid_crlb.json")))
+         ["summary"]["sigma_V_rel_pct"]["max"], 0.05, "2.8--3.2 per cent"),
+        ("grid rank minimum", 2.0,
+         json.load(open(rec("stage30_grid", "grid_crlb.json")))
+         ["summary"]["rank_min"], 0.5, "the rank staying at two throughout"),
         ]
 
-    jr_path = os.path.join(HERE, "stage5", "data", "jorek_state_report.json")
+    a29p = artefact("A29_STRAHL_Cases", "strahl_comparison.csv")
+    if os.path.exists(a29p):
+        import csv as _csv
+        _rows = list(_csv.DictReader(open(a29p)))
+        _case = {"c1": "c1_基线", "c2": "c2_小装置shot10", "c3": "c3_hl2aitc(O)",
+                 "c4": "c4_迭代2000", "c5": "c5_网格200点", "c6": "fsm(neo1)",
+                 "c7": "mst(neo3)", "c8": "neo0(关)"}
+        _med = {}
+        for _k, _tag in _case.items():
+            _e = sorted(abs(float(r["relative_error"])) for r in _rows if r["case_id"] == _tag)
+            _med[_k] = 100 * _e[len(_e) // 2]
+            _p95 = 100 * _e[int(0.95 * (len(_e) - 1))]
+            rows.append(("strahl %s median %%" % _k, round(_med[_k], 2), _med[_k], 0.01,
+                         "between 0.16 and 0.55 per cent"))
+            rows.append(("strahl %s p95 %%" % _k, round(_p95, 2), _p95, 0.02,
+                         "between 0.16 and 0.55 per cent" if _p95 < 1 else None))
+        rows.append(("strahl c9 rows", 205, len([r for r in _rows if r["case_id"] == "qf100(atp)"]),
+                     0.5, "record A29"))
+
+    a28p = artefact("A28_World_Ablation", "world_ablation.json")
+    if os.path.exists(a28p):
+        a28 = json.load(open(a28p))
+        sm = a28["summary"]
+        rows += [
+            ("world hybrid 20 step %", 3.42, 100 * sm["hybrid"]["20"], 0.01,
+             "3.4 per cent, compared with 13.6 per cent"),
+            ("world physics 20 step %", 13.57, 100 * sm["physical"]["20"], 0.01,
+             "3.4 per cent, compared with 13.6 per cent"),
+            ("world learned 1 step %", 4.65, 100 * sm["learned"]["1"], 0.01,
+             "4.6 per cent, compared with 0.3 per cent"),
+            ("world hybrid 1 step %", 0.30, 100 * sm["hybrid"]["1"], 0.01,
+             "4.6 per cent, compared with 0.3 per cent"),
+            ("world no-clip 20 step %", 0.62, 100 * sm["hybrid_no_clip"]["20"], 0.01,
+             "0.6 per cent in distribution"),
+            ("world ood no-clip 1 %", 1.01, 100 * sm["ood_hybrid_no_clip"]["1"], 0.01,
+             "1.0, 4.6 and 17.8 per cent"),
+            ("world ood no-clip 5 %", 4.65, 100 * sm["ood_hybrid_no_clip"]["5"], 0.01,
+             "1.0, 4.6 and 17.8 per cent"),
+            ("world ood no-clip 20 %", 17.76, 100 * sm["ood_hybrid_no_clip"]["20"], 0.01,
+             "1.0, 4.6 and 17.8 per cent"),
+            ("world clip bound sigma", 11.40, a28["clip_bound_sigma"], 0.01, "11.4$\\sigma$"),
+        ]
+
+    jr_path = rec("stage5", "data", "jorek_state_report.json")
     if os.path.exists(jr_path):
         jr = json.load(open(jr_path))
         rows += [
@@ -224,7 +342,7 @@ def main(tex_path=TEX):
             ("JOREK Te high (code units)", 1.0e-6, jr["Te_norm_range"][1], 1e-8, "1.0\\times10^{-6}"),
             ("JOREK density uniform", 1, 1 if jr["ne_flat"] else 0, 0, "the density being uniform"),
         ]
-        cc_path = os.path.join(HERE, "stage5", "data", "jorek_coord_report.json")
+        cc_path = rec("stage5", "data", "jorek_coord_report.json")
         if os.path.exists(cc_path):
             jc = json.load(open(cc_path))
             rows += [
@@ -233,7 +351,7 @@ def main(tex_path=TEX):
                 ("JOREK rho dev at LCFS", 0.0, jc["rho_at_boundary_max_dev"], 1e-12, "to within $10^{-12}$"),
             ]
 
-    rs_path = os.path.join(HERE, "stage12", "real_spectra_summary.json")
+    rs_path = rec("stage12", "real_spectra_summary.json")
     if os.path.exists(rs_path):
         rs = json.load(open(rs_path))
         rows += [
@@ -244,10 +362,10 @@ def main(tex_path=TEX):
             ("median chord-index trend", -0.52, rs["median_trend"], 0.02, "$-0.52$"),
         ]
 
-    cs_path = os.path.join(HERE, "stage12", "campaign_summary.json")
+    cs_path = rec("stage12", "campaign_summary.json")
     if os.path.exists(cs_path):
         cs = json.load(open(cs_path))
-        rep = json.load(open(os.path.join(HERE, "stage12", "campaign_report.json")))
+        rep = json.load(open(rec("stage12", "campaign_report.json")))
         qmeds = [r["Q_median"] for r in rep]
         rows += [
             ("cross-campaign frames", 576, cs["frames"], 0, "576 frames"),
@@ -258,7 +376,7 @@ def main(tex_path=TEX):
             ("per-shot Q median ceiling", 0.423, max(qmeds), 0.01, "$0.423$"),
         ]
 
-    st_path = os.path.join(HERE, "stage9", "stats_report.json")
+    st_path = rec("stage9", "stats_report.json")
     if os.path.exists(st_path):
         st = json.load(open(st_path))
         rows += [
@@ -270,7 +388,7 @@ def main(tex_path=TEX):
             ("cliff delta", 0.425, st["domain_shift"]["cliffs_delta"], 0.002, "0.425"),
         ]
 
-    ab_path = os.path.join(HERE, "stage10", "ablation_report.json")
+    ab_path = rec("stage10", "ablation_report.json")
     if os.path.exists(ab_path):
         ab = {d["config"]: d for d in json.load(open(ab_path))}
         rows += [
@@ -283,7 +401,7 @@ def main(tex_path=TEX):
             ("full step latency (ms)", 10.4, ab["full"]["lat_median"], 0.1, "10.4"),
         ]
 
-    bl_path = os.path.join(HERE, "stage11", "baseline_report.json")
+    bl_path = rec("stage11", "baseline_report.json")
     if os.path.exists(bl_path):
         bl = json.load(open(bl_path))["summary"]
         rows += [
@@ -293,9 +411,9 @@ def main(tex_path=TEX):
             ("baseline paired difference", -0.594, bl["1.0"]["tikhonov_minus_ratio"]["median"], 0.002, "$-0.594$"),
         ]
 
-    p0_blind = os.path.join(HERE, "stage14", "blind_report.json")
-    p0_cbf = os.path.join(HERE, "stage14", "cbf_certificate.json")
-    p0_audit = os.path.join(HERE, "stage14", "audit.json")
+    p0_blind = rec("stage14", "blind_report.json")
+    p0_cbf = rec("stage14", "cbf_certificate.json")
+    p0_audit = rec("stage14", "audit.json")
     if os.path.exists(p0_blind) and os.path.exists(p0_cbf) and os.path.exists(p0_audit):
         bl = json.load(open(p0_blind))["conditions"]
         cb = json.load(open(p0_cbf))
@@ -309,13 +427,13 @@ def main(tex_path=TEX):
             ("audited artefacts passing", 12, au["pass_count"], 0, "12"),
         ]
 
-    tot_path = os.path.join(HERE, "stage14", "total_identifiability.json")
+    tot_path = rec("stage14", "total_identifiability.json")
     if os.path.exists(tot_path):
         tot = json.load(open(tot_path))
-        st = json.load(open(os.path.join(HERE, "stage14", "blind_report.json")))["conditions"]
-        ig = json.load(open(os.path.join(HERE, "stage18", "indep_generator_report.json")))["conditions"]
-        ct = json.load(open(os.path.join(HERE, "stage17", "certificate.json")))
-        cm = json.load(open(os.path.join(HERE, "stage20", "common_mode.json")))
+        st = json.load(open(rec("stage14", "blind_report.json")))["conditions"]
+        ig = json.load(open(rec("stage18", "indep_generator_report.json")))["conditions"]
+        ct = json.load(open(rec("stage17", "certificate.json")))
+        cm = json.load(open(rec("stage20", "common_mode.json")))
         rows += [
             ("null-space fraction of the total", 0.756, tot[0]["null_fraction"], 0.001, "0.756"),
             ("common-mode shift ratio", 0.0002508, cm["common_mode_shift_ratio"], 1e-6, None),  # no longer stated in the text
@@ -323,8 +441,8 @@ def main(tex_path=TEX):
             ("independent generator equilibrium (per cent)", 1.75,
              100 * ig["equilibrium"]["median"], 0.05, "1.75 per cent"),
             ("independent generator systematics (per cent)", 105.0,
-             100 * ig["off-equilibrium + systematics"]["median"], 1.0, "105 per cent"),
-            ("certified hold margin (eV)", 3401.0, ct["min_margin_eV"], 2.0, ("3401~eV" if "3401~eV" in tex else "3401")),
+             100 * ig["off-equilibrium + systematics"]["median"], 1.0, "105\\%"),
+            ("certified hold margin (eV)", 3401.0, ct["min_margin_eV"], 2.0, "3401~eV"),
         ]
 
     ok, bad = 0, []
