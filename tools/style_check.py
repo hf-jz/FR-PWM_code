@@ -61,7 +61,8 @@ def check_main():
     bare = []
     for m in re.finditer(r"\(\\(?:ref|eqref)\{eq:[^}]*\}\)", body):
         pre = body[max(0, m.start() - 14):m.start()]
-        if not (pre.endswith("equation~") or pre.endswith("Equations~") or pre.endswith("and~")):
+        if not (pre.endswith("equation~") or pre.endswith("Equation~")
+                    or pre.endswith("Equations~") or pre.endswith("and~")):
             bare.append(body[:m.start()].count("\n") + 1)
     out["bare_equation_references"] = len(bare)
 
