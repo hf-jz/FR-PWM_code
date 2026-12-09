@@ -1,0 +1,26 @@
+{
+ "shots": [
+  "28315",
+  "28316",
+  "28317"
+ ],
+ "frames": 120,
+ "alpha": 0.3,
+ "eps_rel": 0.05,
+ "te_band": [
+  150.0,
+  8000.0
+ ],
+ "wbar": 6.384468017867107,
+ "wbar_median": 6.384468017867107,
+ "wbar_max": 6.384468017867107,
+ "Lf": 13.148607574247645,
+ "Lh": 1.0,
+ "nominal_certified": 0.0,
+ "hold_certified": 0.0,
+ "zero_certified": 0.0,
+ "any_certified": 0.0,
+ "none_certified": 1.0,
+ "median_margin_nominal": -53.89674663657192,
+ "wbar_to_certify_half": null
+}

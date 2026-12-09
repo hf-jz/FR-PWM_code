@@ -1,0 +1,243 @@
+{
+ "items": {
+  "A1/A2": {
+   "folder": "A1_A2_Closure_Calibration",
+   "files": {
+    "figure3_closure.csv": {
+     "sha256": "8ea58bfe72b5e56c1b73b07c9f539b5c852aa7e957f97f6a99184cf7eee8e354",
+     "in_manifest": true
+    },
+    "conformal_predictions.csv": {
+     "sha256": "04be58a49ae81e97a755813bc5125be638bf15aaae0057e80442da97b91d1e1e",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "cases": 256,
+    "coverage": 0.906
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A3/A4": {
+   "folder": "A3_A4_Identifiability",
+   "files": {
+    "ident4/ident4_report.json": {
+     "sha256": "dd38caada8388d2403302f087da0b17bd1ce345efd446587558ae03d02e25ece",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "keys": 12,
+    "top": [
+     "theta",
+     "step",
+     "c_frac"
+    ]
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A5": {
+   "folder": "A5_MAST_60Shot_Replay",
+   "files": {
+    "demo_mast_report.json": {
+     "sha256": "c2c3426c05ee86fd41f64b5f27f91e6bbe772d4dd13e7f1c5a628f161f37de73",
+     "in_manifest": true
+    },
+    "mast_mast_frame_logs.csv": {
+     "sha256": "80f50c1fd3a011779de71b1bc9689e038fe3ad362575ed50a10bcc6279e52758",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "frames": 2400,
+    "checks": 900,
+    "passed": 899,
+    "agrees": true
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A6": {
+   "folder": "A6_Uncertainty_Budget",
+   "files": {
+    "uncertainty_budget.csv": {
+     "sha256": "2d55b32a7a8a8853ec2459d883841658fb7da47ad4f49fb66f21afad82ec8d5d",
+     "in_manifest": true
+    },
+    "figure6_uncertainty.csv": {
+     "sha256": "ac1d685cc3ad5442cf6079f46a11992fe81cb21bbf28987250b637ba39c9f6d0",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "rows": 304,
+    "max_closure_gap": 1e-06
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A7": {
+   "folder": "A7_Recursive_Refinement",
+   "files": {
+    "refinement_logs.csv": {
+     "sha256": "0a07fdf099c0054d7f575ffce57cfb8eb4145deaaaf09fe88bdc3cb983ad0e87",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "runs": 3,
+    "rows": 12,
+    "median_contraction": 0.7651
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A8": {
+   "folder": "A8_Diagnostic_Ablation",
+   "files": {
+    "module_ablation_report.json": {
+     "sha256": "377a0573208b541f2b3d54282d41968c5924658dcea03e4e2774cd1b3d2db60c",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "configs": 5,
+    "full_q": 0.413770265148967,
+    "no_neural_q": 0.8633855869705614
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A9/A10": {
+   "folder": "A9_A10_Timing",
+   "files": {
+    "safety_wcet.json": {
+     "sha256": "2736194a6423ceff9e8b0275835b6ea8b744ad717e80c63934d5c8a820d09fe4",
+     "in_manifest": true
+    },
+    "wcet_upsse/report.json": {
+     "sha256": "224b2e0d139906d916f182345b39b1bde0b4da767f20c1c2758579a6bdda1645",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "batch8_p99_ms": 0.953,
+    "single_p99_ms": 3.021,
+    "barrier_p99_us": 6.29200000000496
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A11": {
+   "folder": "A11_Rollout",
+   "files": {
+    "t3e4_rollout.json": {
+     "sha256": "8ff93074b2c7f697e073a5ed928d4f3b1e8d7e875624fac0595499adf2f990dc",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "keys": 11,
+    "top": [
+     "n_train",
+     "train_loss",
+     "horizons"
+    ]
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A12": {
+   "folder": "A12_Fisher_Observation_Sets",
+   "files": {
+    "ident4_report.json": {
+     "sha256": "dd38caada8388d2403302f087da0b17bd1ce345efd446587558ae03d02e25ece",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "keys": 12,
+    "top": [
+     "theta",
+     "step",
+     "c_frac"
+    ]
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A13": {
+   "folder": "A13_Contraction",
+   "files": {
+    "core_contraction/report.json": {
+     "sha256": "70ee823faff662231708948d17628af1eca455111f4509a2325d05d8d0263422",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "keys": 10,
+    "top": [
+     "n",
+     "k_steps",
+     "rho_core"
+    ]
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A14": {
+   "folder": "A14_Preregistration",
+   "files": {
+    "prereg/prereg_lock.json": {
+     "sha256": "cf8c2420f09134a62429518283f7b7c48ae7a62fa00a03482cb1a2686cbc46d6",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "criteria": 5,
+    "stages": 4,
+    "exported_at": "2026-11-02T14:09:22"
+   },
+   "verdict": "PASS",
+   "reason": ""
+  },
+  "A15": {
+   "folder": "A15_QP_Safety",
+   "files": {
+    "safety_qp/report.json": {
+     "sha256": "981a031b95a07e90f2727eedc42eb05bc0730788126e4cebe03f00fe18843756",
+     "in_manifest": true
+    },
+    "hil_step_logs.csv": {
+     "sha256": "b35c30d0ddba4418dc76db28f7b8e77459bf542fe0c789fcc445d180d1e760d4",
+     "in_manifest": true
+    }
+   },
+   "missing": [],
+   "statistic": {
+    "n": 300,
+    "feasible": 43,
+    "fraction": 0.143,
+    "all_fallback_in_box": true
+   },
+   "verdict": "PASS",
+   "reason": ""
+  }
+ },
+ "pass_count": 12,
+ "total": 12,
+ "manifest_files": 102
+}

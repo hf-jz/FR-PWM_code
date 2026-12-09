@@ -1,0 +1,95 @@
+{
+ "lines": [
+  "C III 977",
+  "C III 1175",
+  "C IV 1549",
+  "C VI 182.2"
+ ],
+ "generator": "pec93#c",
+ "inversion": "pec96#c",
+ "noise": 0.05,
+ "cases": 40,
+ "conditions": {
+  "quiet": {
+   "n": 40,
+   "multi_median": 0.04116606518550608,
+   "multi_p95": 0.10975950541774736,
+   "multi_bias": -3.157286757285611e-08,
+   "single_median": 0.04116606497823885,
+   "single_p95": 0.1097595246300753,
+   "effective_rank": [
+    1,
+    2,
+    3
+   ],
+   "gate_rejection_rate": 1.0
+  },
+  "quiet+systematics": {
+   "n": 40,
+   "multi_median": 48.33383189665014,
+   "multi_p95": 151.2471632668917,
+   "multi_bias": -1.0366447283916003e-14,
+   "single_median": 48.33383189665014,
+   "single_p95": 151.24716326689168,
+   "effective_rank": [
+    2,
+    3
+   ],
+   "gate_rejection_rate": 1.0
+  },
+  "non-eq 0.5": {
+   "n": 40,
+   "multi_median": 0.3704285493919463,
+   "multi_p95": 1.262371232064925,
+   "multi_bias": 3.614009399540048e-07,
+   "single_median": 0.37042854844997797,
+   "single_p95": 1.2623712333944352,
+   "effective_rank": [
+    1,
+    2,
+    3
+   ],
+   "gate_rejection_rate": 1.0
+  },
+  "non-eq 0.5+systematics": {
+   "n": 40,
+   "multi_median": 16.361043694646362,
+   "multi_p95": 111.50876258136637,
+   "multi_bias": -1.6184102669125622e-14,
+   "single_median": 16.361043694646362,
+   "single_p95": 111.50876258136637,
+   "effective_rank": [
+    2,
+    3
+   ],
+   "gate_rejection_rate": 1.0
+  },
+  "non-eq 1.0": {
+   "n": 40,
+   "multi_median": 0.7078206802209855,
+   "multi_p95": 10.559225451084155,
+   "multi_bias": 4.094265864582579e-08,
+   "single_median": 0.7078206200569802,
+   "single_p95": 10.559225451093903,
+   "effective_rank": [
+    1,
+    2,
+    3
+   ],
+   "gate_rejection_rate": 1.0
+  },
+  "non-eq 1.0+systematics": {
+   "n": 40,
+   "multi_median": 17.01377773294775,
+   "multi_p95": 141.1477786726744,
+   "multi_bias": -2.150796901689844e-15,
+   "single_median": 17.01377773294775,
+   "single_p95": 141.14777867267443,
+   "effective_rank": [
+    2,
+    3
+   ],
+   "gate_rejection_rate": 1.0
+  }
+ }
+}

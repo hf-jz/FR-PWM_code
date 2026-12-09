@@ -1,6 +1,6 @@
 {
- "files": 104,
- "total_bytes": 5667548,
+ "files": 113,
+ "total_bytes": 5680400,
  "entries": [
   {
    "path": "A11_Rollout/t3e4_rollout.json",
@@ -36,6 +36,11 @@
    "path": "A16_Spectral_Provenance/instrument_width.json",
    "bytes": 3651,
    "sha256": "6ab859cde0ae38ba7f6257dea7bf3516444420c970ec4e2c90e3c44e19014237"
+  },
+  {
+   "path": "A16_Spectral_Provenance/jorek_coord_report.json",
+   "bytes": 267,
+   "sha256": "151e6b146974f63bca7717f074590743ddebd3e2d56edec8dff1e8ee4b7df17a"
   },
   {
    "path": "A16_Spectral_Provenance/jorek_imp_profile.json",
@@ -331,6 +336,46 @@
    "path": "A29_STRAHL_Cases/strahl_comparison.csv",
    "bytes": 201043,
    "sha256": "d4d84a31e63dbed3f1d7f4f538b1730eb43c47e8f750a66eda9dd96546dab66a"
+  },
+  {
+   "path": "A30_P0_Audit_Records/audit.json",
+   "bytes": 5276,
+   "sha256": "1ef7e32a90aa9f92c927d56c5e1c7e70b5a7a6b2f629bd5995d6ea8a35c9d546"
+  },
+  {
+   "path": "A30_P0_Audit_Records/bias_injection.json",
+   "bytes": 2058,
+   "sha256": "f298471e30feab5c207995c69c662fd84aa7248099f545348ec4e02faad414bb"
+  },
+  {
+   "path": "A30_P0_Audit_Records/blind_report.json",
+   "bytes": 2023,
+   "sha256": "93d5ad8e5f29ca88c2ce1a8a4b6c556f1121d411ce65358a5da7e9ce035a99fb"
+  },
+  {
+   "path": "A30_P0_Audit_Records/cbf_certificate.json",
+   "bytes": 468,
+   "sha256": "ffbcc21d3640018012117fe000134d45a5918efb356d17ab26c6f74080295b47"
+  },
+  {
+   "path": "A30_P0_Audit_Records/certificate.json",
+   "bytes": 525,
+   "sha256": "5545d22c6abfd408a4ca0d545d899edd11faac47d7e254a776b9972137f891ae"
+  },
+  {
+   "path": "A30_P0_Audit_Records/common_mode.json",
+   "bytes": 388,
+   "sha256": "4ca626ed5e7c2d087d913fa69a1b4b2f264fc3fd34ecb8a5a3b317f508e31ba3"
+  },
+  {
+   "path": "A30_P0_Audit_Records/indep_generator_report.json",
+   "bytes": 621,
+   "sha256": "5dc76fa83a1a3a62b4c71ca72014d45ddd1c29fb20327ff78fa930af892eb865"
+  },
+  {
+   "path": "A30_P0_Audit_Records/total_identifiability.json",
+   "bytes": 1226,
+   "sha256": "db81aeb9ceeb2ef80264c87a59471490cdb18dfa98f47758d9abea5381cfcad5"
   },
   {
    "path": "A3_A4_Identifiability/ident4/ident4_report.json",

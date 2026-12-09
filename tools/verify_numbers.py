@@ -19,14 +19,67 @@ import json, math, os, re, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+_PKG = os.path.dirname(HERE) if os.path.basename(HERE) == "tools" else HERE
+_ART = os.path.join(_PKG, "artefacts")
+_PREFIX = {
+    "ablation/": "A8_Diagnostic_Ablation/ablation/",
+    "stage5/data/": "A5_MAST_60Shot_Replay/",
+}
+
+_ALIAS = {
+    "stage5/data/mast_frame_logs.csv": "A5_MAST_60Shot_Replay/mast_mast_frame_logs.csv",
+    "stage5/data/jorek_state_report.json": "A16_Spectral_Provenance/jorek_state_report.json",
+    "stage5/data/jorek_coord_report.json": "A16_Spectral_Provenance/jorek_coord_report.json",
+    "ident4/ident4_report.json": "A3_A4_Identifiability/ident4/ident4_report.json",
+    "ablation/base_folds.json": "A8_Diagnostic_Ablation/ablation/base_folds.json",
+    "core_contraction/report.json": "A13_Contraction/core_contraction/report.json",
+    "demo_mast_report.json": "A5_MAST_60Shot_Replay/demo_mast_report.json",
+    "inversion/inversion_report.json": "A1_A2_Closure_Calibration/inversion/inversion_report.json",
+    "pgm_zeff/report.json": "A1_A2_Closure_Calibration/pgm_zeff/report.json",
+    "safety_qp/report.json": "A15_QP_Safety/safety_qp/report.json",
+    "safety_wcet.json": "A9_A10_Timing/safety_wcet.json",
+    "stage10/ablation_report.json": "A8_Diagnostic_Ablation/module_ablation_report.json",
+    "stage11/baseline_report.json": "A8_Diagnostic_Ablation/baseline_estimator_report.json",
+    "stage12/campaign_report.json": "A5_MAST_60Shot_Replay/mast28_campaign_report.json",
+    "stage12/campaign_summary.json": "A5_MAST_60Shot_Replay/mast28_campaign_summary.json",
+    "stage12/real_spectra_summary.json": "A5_MAST_60Shot_Replay/mast28_real_spectra_summary.json",
+    "stage14/audit.json": "A30_P0_Audit_Records/audit.json",
+    "stage14/blind_report.json": "A30_P0_Audit_Records/blind_report.json",
+    "stage14/cbf_certificate.json": "A30_P0_Audit_Records/cbf_certificate.json",
+    "stage14/total_identifiability.json": "A30_P0_Audit_Records/total_identifiability.json",
+    "stage17/certificate.json": "A30_P0_Audit_Records/certificate.json",
+    "stage18/indep_generator_report.json": "A30_P0_Audit_Records/indep_generator_report.json",
+    "stage20/common_mode.json": "A30_P0_Audit_Records/common_mode.json",
+    "stage26_conformal/conformal_repro.json": "A1_A2_Closure_Calibration/conformal_repro.json",
+    "stage27_bias/bias_injection.json": "A30_P0_Audit_Records/bias_injection.json",
+    "stage30_grid/grid_crlb.json": "A12_Fisher_Observation_Sets/grid_crlb.json",
+    "stage31/instrument_width.json": "A16_Spectral_Provenance/instrument_width.json",
+    "stage32/jorek_readiness.json": "A16_Spectral_Provenance/jorek_readiness.json",
+    "stage41/trm_gate_diagnostic.json": "A5_MAST_60Shot_Replay_postlock/trm_gate_diagnostic.json",
+    "stage44/target_contract.json": "A17_Output_Contract/target_contract.json",
+    "stage53/certified_bound.json": "A19_Certified_Residual_Bound/certified_bound.json",
+    "stage57/closed_loop.json": "A20_Closed_Loop/replay_plant_closed_loop.json",
+    "stage59/model_loop.json": "A20_Closed_Loop/model_in_the_loop.json",
+    "stage65/populated_functional.json": "A21_Identifiability_By_Stage/populated_functional.json",
+    "stage67/coverage_by_regime.json": "A21_Identifiability_By_Stage/coverage_by_regime.json",
+    "stage9/stats_report.json": "A1_A2_Closure_Calibration/stats_report.json",
+    "t3e4_rollout.json": "A11_Rollout/t3e4_rollout.json",
+    "upsse/report.json": "A1_A2_Closure_Calibration/upsse/report.json",
+    "wcet_upsse/report.json": "A9_A10_Timing/wcet_upsse/report.json",
+}
+
+
 def rec(*parts):
-    """A record path. The records are split over two trees: the paper directory (stage*) and the
-    library's test results (ident4, upsse), so both are searched, primary root first."""
-    for base in _ROOTS:
-        p = os.path.join(base, *parts)
-        if os.path.exists(p):
-            return p
-    return os.path.join(_ROOTS[0], *parts)
+    """A record path, always inside artefacts/. The scratch names used by the scripts that wrote
+    the records are mapped onto the archived copies by _ALIAS; a name that is neither archived nor
+    mapped stops the check instead of silently resolving to a look-alike."""
+    rel = "/".join(parts)
+    rel = _ALIAS.get(rel, rel)
+    for prefix, node in _PREFIX.items():
+        if rel.startswith(prefix):
+            rel = node + rel[len(prefix):]
+            break
+    return os.path.join(_ART, rel)
 
 
 _ART_DIRS = [os.path.join(HERE, "submission", "FR-PWM_code", "artefacts"),
@@ -64,6 +117,9 @@ def _beside(name):
         p = os.path.join(d, name)
         if os.path.exists(p):
             return p
+    hits = [os.path.join(dp, fn) for dp, _, fns in os.walk(_ART) for fn in fns if fn == name]
+    if len(hits) == 1:
+        return hits[0]
     return os.path.join(HERE, name)
 
 
@@ -111,7 +167,7 @@ def main(tex_path=TEX):
     ood_med = sorted(_ood)[len(_ood) // 2] if _ood else 0.0
     _rel = sum(1 for r in _mf if r["approved"] == "1")
     rel_share = (_rel / len(_mf)) if _mf else 0.0
-    ident_path = os.path.join(R, "ident4", "ident4_report.json")
+    ident_path = rec("ident4", "ident4_report.json")
     ident = json.load(open(ident_path)) if os.path.exists(ident_path) else None
 
     # (label, value printed in the paper, value from the artefact, tolerance, tex snippet)
@@ -159,7 +215,7 @@ def main(tex_path=TEX):
          json.load(open(rec("stage26_conformal", "conformal_repro.json")))
          ["leave_one_fold_out"]["coverage"], 0.002, "0.867"),
         ("post-lock checks passed", 142.0,
-         float(json.load(open(rec("stage40", "postfreeze_checks.json")))["passed"]), 0.5, "142 of 150"),
+         float(json.load(open(rec("A5_MAST_60Shot_Replay_postlock", "postfreeze_checks.json")))["passed"]), 0.5, "142 of 150"),
         ("TRM ratio on the worst discharge", 0.680,
          float(json.load(open(rec("stage41", "trm_gate_diagnostic.json")))
                ["28315"]["ratio_median"]), 0.02, "ratio sits at 0.68"),
@@ -167,7 +223,7 @@ def main(tex_path=TEX):
          float(json.load(open(rec("stage41", "trm_gate_diagnostic.json")))
                ["28323"]["zero_update"]), 0.5, "thirty-nine of its forty frames"),
         ("post-lock checks total", 150.0,
-         float(json.load(open(rec("stage40", "postfreeze_checks.json")))["checks"]), 0.5, "142 of 150"),
+         float(json.load(open(rec("A5_MAST_60Shot_Replay_postlock", "postfreeze_checks.json")))["checks"]), 0.5, "142 of 150"),
         ("contract scenarios as expected", 9.0,
          float(sum(1 for r in json.load(open(rec("stage44", "target_contract.json")))["scenarios"]
                    if r["ok"])), 0.5, None),  # no longer stated in the text
@@ -178,17 +234,17 @@ def main(tex_path=TEX):
          float(json.load(open(rec("stage44", "target_contract.json")))["ignored_bias_relative_error"]), 0.02,
          "wrong by twelve per cent"),
         ("width vs temperature pairs", 423.0,
-         float(json.load(open(rec("stage48", "width_vs_ti.json")))["pairs"]), 0.5, "423 chord-slice pairs"),
+         float(json.load(open(rec("A18_Real_Data_Crosscheck", "width_vs_ti.json")))["pairs"]), 0.5, "423 chord-slice pairs"),
         ("width vs temperature spearman", 0.792,
-         float(json.load(open(rec("stage48", "width_vs_ti.json")))["spearman"]), 0.005, "0.79"),
+         float(json.load(open(rec("A18_Real_Data_Crosscheck", "width_vs_ti.json")))["spearman"]), 0.005, "0.79"),
         ("permuted control", 0.111,
-         float(json.load(open(rec("stage48", "width_vs_ti.json")))["spearman_permuted_max"]), 0.005, "0.11 at most"),
+         float(json.load(open(rec("A18_Real_Data_Crosscheck", "width_vs_ti.json")))["spearman_permuted_max"]), 0.005, "0.11 at most"),
         ("floor model R2", 0.473,
-         float(json.load(open(rec("stage48", "width_vs_ti.json")))["per_shot_floor_model"]["r2"]), 0.01, "0.47 of the variance"),
+         float(json.load(open(rec("A18_Real_Data_Crosscheck", "width_vs_ti.json")))["per_shot_floor_model"]["r2"]), 0.01, "0.47 of the variance"),
         ("loopback work p99 ms", 1.65,
-         float(json.load(open(rec("stage50", "loopback_hil.json")))["work_p99_ms"]), 0.05, None),  # claim removed from the text
+         float(json.load(open(rec("A18_Real_Data_Crosscheck", "loopback_hil.json")))["work_p99_ms"]), 0.05, None),  # claim removed from the text
         ("loopback timer floor ms", 17.1,
-         float(json.load(open(rec("stage50", "loopback_hil.json")))["timer_floor_p50_ms"]), 0.5, None),  # claim removed from the text
+         float(json.load(open(rec("A18_Real_Data_Crosscheck", "loopback_hil.json")))["timer_floor_p50_ms"]), 0.5, None),  # claim removed from the text
         ("interval-propagated residual bound", 17.6,
          float(json.load(open(rec("stage53", "certified_bound.json")))["boxes"]["physical band 150-4000 eV"]["abs_bound_eV"]), 0.05, "17.6~eV"),
         ("certified inner set", 3982.4,

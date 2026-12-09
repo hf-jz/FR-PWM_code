@@ -1,0 +1,43 @@
+{
+ "lines": [
+  {
+   "q": 1,
+   "wl": 834.4
+  },
+  {
+   "q": 2,
+   "wl": 426.6
+  },
+  {
+   "q": 3,
+   "wl": 288.4
+  },
+  {
+   "q": 4,
+   "wl": 222.3
+  },
+  {
+   "q": 5,
+   "wl": 33.4
+  },
+  {
+   "q": 6,
+   "wl": 182.2
+  }
+ ],
+ "conditions": {
+  "equilibrium": {
+   "median": 0.017471582721806687,
+   "p95": 0.038340125146423314
+  },
+  "off-equilibrium 1.0": {
+   "median": 0.40117069438561515,
+   "p95": 1.455723571799765
+  },
+  "off-equilibrium + systematics": {
+   "median": 1.0534096994054236,
+   "p95": 5.445145585800875
+  }
+ },
+ "note": "generator written independently of frpwm; estimator is the production solve"
+}

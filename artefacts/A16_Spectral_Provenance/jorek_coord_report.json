@@ -1,0 +1,10 @@
+{
+  "file": "/tmp/jorek_run/jorek000000.h5",
+  "n_nodes": 490,
+  "n_boundary_nodes": 14,
+  "n_axis_nodes": 14,
+  "rho_at_boundary_mean": 1.0000000000006537,
+  "rho_at_boundary_max_dev": 1.4284129434827264e-12,
+  "rho_at_axis_mean": 0.0,
+  "rho_at_axis_max_dev": 0.0
+}

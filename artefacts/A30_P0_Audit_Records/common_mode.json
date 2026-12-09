@@ -1,0 +1,9 @@
+{
+ "frames": 45,
+ "path_error_corr": null,
+ "classical_error_std": 0.0,
+ "common_mode_shift_corr": 0.21098118425344747,
+ "common_mode_shift_ratio": 0.0002507721700363468,
+ "coverage_under_drift": 0.0,
+ "note": "the classical path reads the plant frame, so its error against that frame is zero by construction and the error correlation is degenerate; the common-mode shift is measurable"
+}

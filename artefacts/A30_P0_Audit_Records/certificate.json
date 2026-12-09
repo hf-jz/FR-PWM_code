@@ -1,0 +1,20 @@
+{
+ "model": {
+  "n": 120,
+  "diff": 0.02,
+  "decay": 0.01,
+  "b_r": 3.0
+ },
+ "premises": {
+  "stochastic_row_sums": 0.0,
+  "m_min_entry": 0.0,
+  "max_principle_slack": -0.08736405534650338
+ },
+ "allowance_eV": 5.355233468204467,
+ "t_lim_eV": 4000.0,
+ "certified_hold_eV": 3994.6447665317955,
+ "steps": 200,
+ "certified_frac": 1.0,
+ "min_margin_eV": 3400.50784326724,
+ "theorem": "max(F(X,0)) <= max(X) because I+diff*L is stochastic and the decay term is non-positive; hence {max X <= T_lim} is forward invariant under u=0"
+}

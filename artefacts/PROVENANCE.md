@@ -38,6 +38,7 @@ constant before they run. They are kept so the algorithm behind each number can 
 | `A24_Independent_Audit` | `tools/audit_independent.py` |
 | `A25_Certificate_Refusal` | `tools/certificate_refusal.py` |
 | `A26_Reference_Audit` | `tools/reference_audit.py` |
+| `A30_P0_Audit_Records` | `source_code/stage14_p0_audit.py`, `stage14_p0_blind.py`, `stage14_p0_cbf.py`, `stage14_total_ident.py`, `stage17_certified_hold.py`, `stage18_indep_gen.py`, `stage20_common_mode.py`, `analysis/stage27_bias_injection.py` |
 
 ## Records with no producer, but with a recompute
 
