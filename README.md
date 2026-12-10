@@ -11,19 +11,20 @@ behind every quantitative claim, and the checks over both.
 | `analysis/` | identifiability, ablation, contraction, timing, QP, conformal, bias-injection, spectral-provenance and crosscheck studies |
 | `analysis/sdtif/` | the identifiability calculus of §3: Jacobian, whitened SVD, complete null space, target projection, nuisance profiling, robustness, state certificate, declared specifications |
 | `figures/` | one script per figure, plus the tables and the temperature sweep |
-| `tools/` | `check_manifest.py`, `verify_numbers.py`, `audit_independent.py`, `certificate_refusal.py`, `reference_audit.py`, `recompute_records.py`, `add_to_manifest.py`, `fetch_mast_level2.py` |
+| `tools/` | `check_manifest.py`, `verify_numbers.py`, `audit_independent.py`, `certificate_refusal.py`, `reference_audit.py`, `recompute_records.py`, `add_to_manifest.py`, `fetch_mast_level2.py`, `trace_scan.py` |
 | `source_code/` | the study scripts kept from the development tree; they expect its layout, see `artefacts/PROVENANCE.md` |
 | `tests/` | end-to-end checks: 12-step physical chain, common-cause injection, core contraction, real-shot demo, ablation, full flow, HIL bench, four observation sets |
 | `configs/`, `environment/` | the safety-constraint registry and the environment record |
 
 MIT licence; see `LICENSE`.
 
-## Three commands
+## Four commands
 
 ```bash
 python3 tools/check_manifest.py                                  # every shipped record against its digest
 python3 tools/verify_numbers.py --tex /path/to/frpwm_pst.tex     # every printed number against its record
 for f in examples/ex*.py; do python3 "$f"; done                  # eight equations, self-asserting
+python3 tools/trace_scan.py                                      # no comment that names the drafting process
 ```
 
 The number gate reads only `artefacts/`. It was run from a clean copy of this repository with the external
