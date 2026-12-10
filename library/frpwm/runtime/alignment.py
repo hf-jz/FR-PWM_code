@@ -1,4 +1,4 @@
-"""AlignedStateSnapshot（报告 2.1.2 ②）：跨时间尺度状态对齐。
+"""AlignedStateSnapshot：跨时间尺度状态对齐。
 t_s ≤ t_f ≤ t_now；慢状态 Propagate 时间前推（保持+线性趋势外推，非裸 last_good）。"""
 import numpy as np
 

@@ -6,7 +6,7 @@ The gate is what makes the world model safe to fall back from: as the out-of-dom
 admissible bound falls, and at o_t = 1 it reaches zero, so the prediction reverts to the transport
 and atomic operators. The ablation record A28 carries the other half of the argument, which this
 file also checks: without the gate the twenty-step error is 0.62 % inside the training
-distribution but 17.8 % out of it, while the gated model is 3.4 % and 27.7 % at the same points —
+distribution but 17.8 % out of it, while the gated model is 3.4 % and 27.7 % at the same points;
 the gate buys accuracy at the cost of a residual that no longer tracks the out-of-domain error,
 and the paper reports both numbers rather than one.
 """

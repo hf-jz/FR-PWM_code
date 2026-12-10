@@ -18,7 +18,7 @@ A_LCFS = 60.0
 def build_case(r, n_tot, rho_bg, ne_bg, rho_te, te_bg, pecs, element="c",
                rho_out=None, n_s=96, r0_frac=0.0, c_frac=0.03, wl_grid=None):
     """单工况: 剖面插值到统一 ρ_out → A 矩阵 + 帧 + 标签。
-    n_tot 幅度按 c_frac 物理定标（out_profiles.csv 为归一化形状——同 meas_ingest 的幅度假设纪律,
+    n_tot 幅度按 c_frac 物理定标（out_profiles.csv 为归一化形状；同 meas_ingest 的幅度假设纪律,
     形状来自 strahl 输运, 幅度=假设浓度, 标签显式记录）。"""
     if wl_grid is None:
         wl_grid = WL_GRID_VUV

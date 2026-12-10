@@ -1,4 +1,4 @@
-"""预注册验收（P2-16，报告 18 章首 50 炮预注册标准：配置哈希锁定 + 逐条评估 + 不可事后改）。"""
+"""预注册验收：首 50 炮的配置哈希锁定、逐条评估，不可事后修改。"""
 import hashlib, json
 import numpy as np
 
@@ -12,7 +12,7 @@ PREREG = dict(
         dict(id="C5", metric="stale_events", op=">=", thr=0, desc="Stale 事件全部记录"),
     ])
 
-# 统计能力分阶段（2.1.2：50 炮仅 MVP-1 Entry Gate，不作最终统计证明；
+# 统计能力分阶段（50 炮仅 MVP-1 Entry Gate，不作最终统计证明；
 # 逐阶段重新预注册并收紧 PICP 下界 ε_stat 与精度阈）
 STAGES = {
     50: dict(role="MVP-1 Entry Gate", eps_stat=0.10, zeff_rel_err_p50=0.15),

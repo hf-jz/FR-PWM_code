@@ -1,4 +1,4 @@
-"""PredictionCache（2.1.3）：World Model 异步写快照，MPC 只读最近快照，绝不同步调用。
+"""PredictionCache：World Model 异步写快照，MPC 只读最近快照，绝不同步调用。
 快照八元组 + age 门 + source revision 门（快照-状态链绑定）；超门降级 PhysicsOnlyPredictor。
 PhysicsOnlyPredictor：Φ^P_Δt 纯物理积分（无 R_φ），Jacobian 离线预计算、在线 O(1) 查表。"""
 import time
@@ -46,10 +46,10 @@ class PredictionCache:
 def nz_q_authoritative(fast, slow=None, cur_revision=0, cur_bundle_id="",
                        fast_revision=None, slow_revision=None, slow_bundle_id="",
                        regime_continuous=True, gates_ok=True):
-    """n_z^q 双来源合并（2.2 冻结，报告 15 章/16 章模块 3）：缺省 authoritative = 单帧快通道值；
+    """n_z^q 双来源合并：缺省 authoritative = 单帧快通道值；
     慢环 refined revision 仅在满足快照-状态链绑定（source revision 为当前 revision 的祖先或相等、
     中间无 regime 跳变、bundle 一致）且过三硬门与 Physics-to-Observation closure 时才允许覆盖；
-    不兼容即丢弃慢环版本——同一分量单值单来源，禁止两来源各自对外发布。
+    不兼容即丢弃慢环版本。同一分量单值单来源，禁止两来源各自对外发布。
     → (value, revision, source ∈ {fast, slow_refined})
     """
     if fast_revision is None:
@@ -65,7 +65,7 @@ def nz_q_authoritative(fast, slow=None, cur_revision=0, cur_bundle_id="",
 
 class PhysicsOnlyPredictor:
     """physics-only 短视预测：Φ^P(X,U,M)=纯物理积分（不含 R_φ）。
-    规格（2.1.3 冻结）：H_P≤5 步；不确定度 Σ_{k+1}=A_kΣA_k^T+Q_k；
+    规格（冻结）：H_P≤5 步；不确定度 Σ_{k+1}=A_kΣA_k^T+Q_k；
     A_k=J_Φ 离线预计算（工作点网格，低秩/对角压缩），在线 O(1) 查表插值，禁在线有限差分。"""
     def __init__(self, physics_step, n, n_grid=16, q_proc=1.0):
         """physics_step: F_P(X,u) 可调用（如 neural.world.PhysicsStep）。

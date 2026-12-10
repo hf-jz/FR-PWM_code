@@ -1,11 +1,11 @@
 """Q_t：唯一状态质量分（四核心指标之一）。C_t 仅为其运维显示别名。
-2.1.2：两级质量 + 动作级聚合 Q_control(u)=Aggregation(Q_i(ρ), Dep(u))。"""
+两级质量 + 动作级聚合 Q_control(u)=Aggregation(Q_i(ρ), Dep(u))。"""
 import numpy as np
 from . import constants
 
 def state_quality(meas_quality=1.0, freshness=1.0, obs_disagree=0.0,
                   phys_resid=0.0, ood=0.0, ident=0):
-    """Q ∈ [0,1]。生产函数冻结（2.1.3）：Q=∏q_i^{w_i}（Σw=1，加权几何平均），
+    """Q ∈ [0,1]。生产函数冻结：Q=∏q_i^{w_i}（Σw=1，加权几何平均），
     单调性天然满足（∂Q/∂uncertainty≤0 等）；任何语言/模块实现必须用此式，禁止 MLP。
     分量 q_i∈[0,1]：meas/fresh/obs=exp(−2|obs|)/phys=exp(−|r_p|)/ood=exp(−1.5·s̃_ood)/ident。"""
     w = constants.get("q_weights")
@@ -18,7 +18,7 @@ def state_quality(meas_quality=1.0, freshness=1.0, obs_disagree=0.0,
             "ident": float(np.clip(q_ident, 0, 1))}
     w_sum = sum(w.values())
     Q = float(np.prod([comp[k] ** (w[k] / w_sum) for k in comp]))
-    if ident == 2:                                  # 2.1.1 冻结：I^ident=2 ⇒ Q≤q_id_max
+    if ident == 2:                                  # 冻结：I^ident=2 ⇒ Q≤q_id_max
         Q = min(Q, constants.get("q_id_max", 0.5))
     elif ident == 1:
         Q = min(Q, 0.7)
@@ -42,7 +42,7 @@ if __name__ == "__main__":
     q_ood = state_quality(ood=2.0)
     assert 0.0 < q_ood < 0.65, q_ood                 # 几何平均：单因子恶化不再一票否决
     assert q_ood < state_quality(ood=0.5)            # 单调性：OOD↑ ⇒ Q↓
-    assert state_quality(ident=2) <= 0.5             # 2.1.1 冻结 cap 仍成立
+    assert state_quality(ident=2) <= 0.5             # 冻结 cap 仍成立
     assert state_quality(ident=1) <= 0.7
     assert state_quality(phys_resid=2.0) < state_quality()
     qp = {"Te": np.array([0.9] * 10 + [0.2] * 10), "ne": np.full(20, 0.8)}

@@ -1,4 +1,4 @@
-"""FR-PWM 2.2+ 扩展层（plan_eval09151707）：Feature Flag + 公共类型。
+"""FR-PWM 扩展层：Feature Flag + 公共类型。
 关闭全部增强时行为必须与 2.2 baseline 完全一致（验收 A）。"""
 import os
 from dataclasses import dataclass, field

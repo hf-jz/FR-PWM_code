@@ -4,11 +4,10 @@ The robust one-step set is
 
     Delta = L_h (L_f eps + wbar) + (1 - gamma) L_h eps,      h(x) >= Delta / (1 - gamma)
 
-with the four constants of record A23. This file rebuilds both numbers from the record's
-constants and checks them against the values printed in the paper (Delta = 283.4 eV,
-h_required = 404.8 eV), then repeats the sensitivity calculation the text quotes: how far eps,
-L_f or the gain would have to move before the set would admit the observed 350 eV margin
-(gamma <= 0.184).
+with the four constants of record A23. Both numbers are rebuilt from the record's constants
+and compared with the printed values (Delta = 283.4 eV, h_required = 404.8 eV). The sensitivity
+calculation follows: how far eps, L_f or the gain would have to move before the set would admit
+the observed 350 eV margin (gamma <= 0.184).
 """
 import json
 import os

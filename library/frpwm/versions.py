@@ -1,5 +1,5 @@
-"""版本 ID + Replay 逐位复现（P1-6）。
-2.1.2 收口：BundleID 唯一事实源为 freeze_manifest.MANIFEST（8 字段 canonical SHA-256）；
+"""版本 ID 与 Replay 逐位复现。
+收口：BundleID 唯一事实源为 freeze_manifest.MANIFEST（8 字段 canonical SHA-256）；
 本模块 VersionIds 为其兼容别名（避免双版本系统漂移），fingerprint 供逐位复现核对。"""
 import hashlib
 from dataclasses import dataclass, asdict

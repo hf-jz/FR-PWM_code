@@ -1,7 +1,7 @@
 """JOREK → FR-PWM 状态适配器（接口层；本身不产生任何 JOREK 数值）。
 
 用途：把 JOREK 输出的非线性 MHD 状态（n_z, Te, ne, ψ 网格）接到本项目的观测算子与反演链上，
-使"由独立代码生成的物理"可以作为估计器的检验集。这是论文 Stage 3/5 里 P0-2（正演与反演同算子）
+使"由独立代码生成的物理"可以作为估计器的检验集。这是论文 Stage 3/5 里（正演与反演同算子）
 唯一可落地的一半：数据来自另一个代码族，谱仍由本项目算子生成 → 独立的**输运/剖面**，非独立的
 **原子/仪器**；论文里就按这个写。
 
@@ -23,7 +23,7 @@ def _require(h5, keys, path=""):
     available = list(group.keys())
     missing = [k for k in keys if k not in available]
     if missing:
-        raise KeyError(f"JOREK file missing {missing} — available: {available}")
+        raise KeyError(f"JOREK file missing {missing}; available: {available}")
 
 
 # Real JOREK restart/output files carry no named datasets: the state lives in

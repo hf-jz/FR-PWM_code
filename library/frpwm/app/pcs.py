@@ -1,10 +1,10 @@
-"""PCS 接口层（P2-11，报告附录 C：执行器约束 + 帧序号 + watchdog 心跳联锁）。
+"""PCS 接口层：执行器约束 + 帧序号 + watchdog 心跳联锁。
 Stage C/D 的落地接口：AI u_safe 帧 → PCS 模拟器 → 执行器指令。"""
 import time
 import numpy as np
 
 class PcsEmulator:
-    ACTUATORS = {  # 量程 lo,hi, slew/帧, FallbackPolicy（2.1.3 FVP：丢帧按执行器分级，禁统一 HoldLast）
+    ACTUATORS = {  # 量程 lo,hi, slew/帧, FallbackPolicy（FVP：丢帧按执行器分级，禁统一 HoldLast）
         "heat": (-1.0, 1.0, 0.2, "Hold"),          # 加热惯性量 → 保持
         "gas": (0.0, 1.0, 0.2, "RampToSafe"),      # 燃料 → slew 限速撤到安全值 0
         "nbi": (0.0, 8.0, 0.1, "Zero")}            # 快响应/失效即危险 → 立即零
@@ -25,7 +25,7 @@ class PcsEmulator:
             self.interlock = True
         return self.interlock
     def _fallback(self):
-        """丢帧/联锁处置：按执行器策略分级（未登记执行器默认 SafePreset，2.1.3 冻结）。"""
+        """丢帧/联锁处置：按执行器策略分级（未登记执行器默认 SafePreset，冻结）。"""
         for k, spec in self.ACTUATORS.items():
             lo, hi, slew, pol = spec
             tgt = self.SAFE_PRESET.get(k, 0.0)
@@ -74,7 +74,7 @@ if __name__ == "__main__":
     pcs.heartbeat()
     u, ok = pcs.apply({"heat": 0.3}, frame_id=4)
     assert ok
-    # 2.1.3 FVP：丢帧按执行器分级回退
+ # FVP：丢帧按执行器分级回退
     pcs2 = PcsEmulator()
     pcs2.apply({"heat": 0.6, "gas": 0.9, "nbi": 5.0}, frame_id=1)
     time.sleep(0.02)

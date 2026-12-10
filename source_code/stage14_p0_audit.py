@@ -1,4 +1,4 @@
-"""P0-4: automated evidence audit for A1-A15.
+"""Automated evidence audit for A1-A15.
 
 Each item is checked for presence, hash consistency against the package manifest, and a recomputable
 statistic. An item is PASS only when all three hold; otherwise it is NOT AUDITABLE with the reason named.

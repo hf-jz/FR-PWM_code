@@ -1,4 +1,4 @@
-"""Plasma-JEPA（PyTorch 正式版，报告 11.3）：EMA target encoder 防坍缩。
+"""Plasma-JEPA 的 PyTorch 版：EMA target encoder 防坍缩。
 在线编码器 E_θ 训练，目标编码器 E_θ̄ = m·E_θ̄ + (1−m)·E_θ（stop-gradient 真源）。
 L = L_JEPA + λ_s·L_state（状态监督头同时训练）。"""
 import numpy as np

@@ -1,4 +1,4 @@
-"""Hard Case Replay Buffer（P1-8，报告 16/17：事件→捕获→去重→标注→物理验证→缓冲→训练）。"""
+"""Hard Case Replay Buffer：事件→捕获→去重→标注→物理验证→缓冲→训练。"""
 import hashlib
 import numpy as np
 

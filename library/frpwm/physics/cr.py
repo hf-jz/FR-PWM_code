@@ -26,7 +26,7 @@ _TAB = {}
 
 
 def _tables(element):
-    """(log10 ne 网格, log10 Te 网格, S[Z], α[Z]) — 值线性化, 缓存幂等。"""
+    """(log10 ne 网格, log10 Te 网格, S[Z], α[Z])：值线性化, 缓存幂等。"""
     if element in _TAB:
         return _TAB[element]
     scd = adas_pec.parse_adf11(os.path.join(_NEWDAT, adas_pec.ELEM_SCD[element]))

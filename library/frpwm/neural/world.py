@@ -1,11 +1,11 @@
-"""双空间世界模型（报告 11.6/16：残差落物理态 + JEPA 隐空间交叉校验）。
+"""双空间世界模型：残差落物理态，JEPA 隐空间交叉校验。
 X̂^P = F_P(X,U,M)，R_φ 物理空间残差，X̂^mix = F_P + R_φ；
 ẑ = E(X̂^mix) vs z^JEPA = P_ψ(z,U,M) → Δz、ΔX 交叉校验；E_H^max < ε_H 验收。"""
 import numpy as np
 from ..nn import MLP
 
 class PhysicsStep:
-    """F_P：物理前向——扩散平滑 + 加热响应 + 衰减（1D 剖面，量纲一致）。"""
+    """F_P：物理前向：扩散平滑 + 加热响应 + 衰减（1D 剖面，量纲一致）。"""
     def __init__(self, n, diff=0.02, decay=0.01, heat_gain=200.0):
         self.n, self.diff, self.decay, self.heat_gain = n, diff, decay, heat_gain
     def __call__(self, X, u=0.0):
@@ -34,7 +34,7 @@ class DualWorldModel:
         hist = [self.R.train_step(Xn, Yn) for _ in range(epochs)]
         return hist
     def clip_residual(self, r, ood=0.0):
-        """神经残差可信域（2.1.3 冻结）：‖R_φ‖_{Σ⁻¹} ≤ B_R(Q,OOD,M)，OOD↑⇒B_R↓（满档→0）。
+        """神经残差可信域（冻结）：‖R_φ‖_{Σ⁻¹} ≤ B_R(Q,OOD,M)，OOD↑⇒B_R↓（满档→0）。
         实现 = 对 R_φ 输出投影/裁剪（residual clipping），越界部分截断。返回 (r_clip, clipped)。"""
         from .. import constants
         b_r = float(constants.get("b_r", 3.0)) * max(0.0, 1.0 - float(ood))
@@ -55,7 +55,7 @@ class DualWorldModel:
         return xP, xMix
     def cross_check(self, X, xMix, u=0.0):
         """Δz = ‖E(X̂^mix) − P_ψ(z)‖，ΔX = ‖X̂^mix − X̂^P‖（无 JEPA 时 Δz=None）。
-        JEPA 观测=Y 抽稀网格（训练同形），不是全 120 维剖面——维度必须对齐。"""
+        JEPA 观测=Y 抽稀网格（训练同形），不是全 120 维剖面，维度必须对齐。"""
         xP = self.FP(X, u)
         dX = float(np.linalg.norm(xMix - xP))
         dz = None
@@ -104,7 +104,7 @@ if __name__ == "__main__":
         X = true_step(X, 0.5); Xs.append(X.copy())
     eH, eHmax = wm.h_step_error(X0, 0.5, Xs[1:], 10)
     assert eHmax < 0.10, eHmax                                      # ε_H(H=10)=10% 预算内
-    # 2.1.3 可信域：OOD 满档 → B_R→0 → xMix≡xP（纯物理主导）
+ # 可信域：OOD 满档 → B_R→0 → xMix≡xP（纯物理主导）
     xP1, xM1 = wm.step(X0, 0.8, ood=1.0)
     assert np.allclose(xP1, xM1)
     # 巨大残差必被裁剪到 B_R 内

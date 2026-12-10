@@ -1,8 +1,8 @@
 """Target-level output contract: decide, per quantity, whether it may be reported.
 
-The paper's governing principle is that a quantity is emitted only when the current observation set and the physical
-model support it. This module implements that decision for a linearised observation operator, so the contract can be
-tested rather than asserted. Four classes are returned:
+A quantity is emitted only when the current observation set and the physical model support it. The
+decision is implemented for a linearised observation operator so that it can be tested. Four classes are
+returned:
 
     supported    the target is identifiable, the noise is below its gate, the state is fresh and the model valid
     degraded     identifiable but the interval is wide compared with the tolerance

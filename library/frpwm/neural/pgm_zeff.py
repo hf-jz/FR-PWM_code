@@ -1,7 +1,6 @@
 """PGM-Zeff（Physics-Guided Multimodal Zeff Network）与 Baseline-A 对照实现。
 
-架构来源：intelligence_stack/docs/chatgpt/plan_eval09112158.md 专家评估——
-原 I(λ)→Normalization→Dense+PE→Conv1D→BiGRU→Transformer→Zeff 定位为 Baseline-A（强基线），
+原 I(λ)→Normalization→Dense+PE→Conv1D→BiGRU→Transformer→Zeff 这条路线作为 Baseline-A（强基线），
 FR-PWM 最终方案 = SpectralTransformer + CR + Bremsstrahlung + ne/Te + PINN + Uncertainty：
   EUV/Visible 谱 → Physics-aware Spectral Transformer
                 + EUV/Visible Bremsstrahlung + (ne,Te,Prad,Ip,Bt,...)
@@ -9,7 +8,7 @@ FR-PWM 最终方案 = SpectralTransformer + CR + Bremsstrahlung + ne/Te + PINN +
                 → CR/Impurity State Head → {n_Wq+,n_C,n_O,...}
                 → Physics-derived Zeff + Direct AI Zeff
                 → Bayesian/Ensemble Fusion → Zeff ± σ。
-关键点：Z_eff 不直接黑箱回归——同一 Z_eff 可对应完全不同的杂质组合与谱形（简并），
+关键点：Z_eff 不直接黑箱回归。同一 Z_eff 可对应完全不同的杂质组合与谱形（简并），
 故网络输出杂质态，Z_eff 作为派生物理量；AI/物理双路径不一致度 d_Z 触发 OOD 降权。
 """
 import numpy as np

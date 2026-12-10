@@ -1,12 +1,12 @@
-"""Fast MPC（报告 16 层级控制：短时域 H_MPC∈[5,20]，1-10ms）+ 执行器约束。
+"""Fast MPC：短时域 H_MPC∈[5,20]，1-10 ms，含执行器约束。
 CEM 采样优化；u_min≤u≤u_max、|Δu|≤r_max（slew rate）；状态约束由 Safety Shield 裁决。
-2.1.3 horizon 命名冻结：H_MPC=控制时域（本模块），H_WM=世界模型验收时域，禁裸 H。"""
+horizon 命名冻结：H_MPC=控制时域（本模块），H_WM=世界模型验收时域，禁裸 H。"""
 import numpy as np
 from .. import constants
 
 class FastMpc:
     def __init__(self, world, H_MPC=8, n_cand=128, u_min=-1.0, u_max=1.0, slew=0.2, seed=0, H=None):
-        if H is not None:                       # 兼容旧裸 H 参数（弃用，命名冻结 2.1.3）
+        if H is not None:                       # 兼容旧裸 H 参数（弃用，命名冻结）
             H_MPC = H
         lo_c, hi_c = constants.get("h_mpc", (5, 20))
         assert lo_c <= H_MPC <= hi_c, f"H_MPC={H_MPC} 超出冻结时域 [{lo_c},{hi_c}]"
@@ -18,7 +18,7 @@ class FastMpc:
         """CEM：候选动作序列 → rollout → 选代价最小首步（满足限幅+slew）。
         u_prev 先钳进 [u_min,u_max]，防执行器历史越界导致可行域倒置。
         risk=(P_event, TTE) 时防御性收缩动作窗口（barrier 语义）：风险越高、
-        TTE 越短，可用动作幅度越小（P2-17，报告安全收敛条款）。"""
+        TTE 越短，可用动作幅度越小（安全收敛条款）。"""
         P_ev, tte = risk if risk else (0.0, None)
         shrink = 1.0 - 0.8 * P_ev * (1.0 / (tte + 0.5) if tte else 0.0)
         up = float(np.clip(self.u_prev, self.u_min, self.u_max))

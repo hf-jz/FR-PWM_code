@@ -1,10 +1,10 @@
-"""Freeze Manifest + BundleID canonical serialization（报告 2.1.2 版本治理）。
+"""Freeze Manifest 与 BundleID 的规范化序列化。
 规则冻结：字段顺序固定、UTF-8、key=value 以 | 连接、SHA-256；manifest 随代码仓存储。"""
 import hashlib, json, os
 from dataclasses import dataclass, asdict
 
 FIELDS = ["schema", "model", "training_data", "physics", "atomic_db",
-          "efit", "calibration", "device_config", "runtime_code"]     # FEC-05：版本束只允许 RuntimeCode，不再用 Runtime 同义字段；2.2 P0-3：DeviceConfig 入 bundle（同模型+不同 ODD/Vsafe/Actuator 不得同 BundleID）
+          "efit", "calibration", "device_config", "runtime_code"]     # 版本束只允许 RuntimeCode，不再用 Runtime 同义字段；2.2 DeviceConfig 入 bundle（同模型+不同 ODD/Vsafe/Actuator 不得同 BundleID）
 
 @dataclass(frozen=True)
 class FreezeManifest:
@@ -15,18 +15,18 @@ class FreezeManifest:
     atomic_db: str = "adas-full-2026"
     efit: str = "parametric-v1"
     calibration: str = "cal-v1"
-    device_config: str = "device-v1"                # 2.2 P0-3：PCS/ODD/Vsafe/Actuator/Clock/Network/Calibration 装置配置束
-    runtime_code: str = "frpwm-runtime-2.2"     # FEC-05：RuntimeCode 改变必须导致 BundleID 改变
+    device_config: str = "device-v1"                # 2.2 PCS/ODD/Vsafe/Actuator/Clock/Network/Calibration 装置配置束
+    runtime_code: str = "frpwm-runtime-2.2"     # RuntimeCode 改变必须导致 BundleID 改变
     def canonical(self):
         """canonical serialization 冻结：字段顺序固定；UTF-8；key=value；字段以 | 连接；
-        禁止空格差异、字段别名和隐式默认值（FEC-05）。"""
+        禁止空格差异、字段别名和隐式默认值。"""
         d = asdict(self)
         return "|".join(f"{k}={d[k]}" for k in FIELDS)
     def bundle_id(self):
         return hashlib.sha256(self.canonical().encode("utf-8")).hexdigest()[:16]
 
 def check_replay_compat(recorded_bundle_id):
-    """FEC-05：任何 BundleID 变化使 Replay/Test manifest 不兼容并显式告警。"""
+    """任何 BundleID 变化使 Replay/Test manifest 不兼容并显式告警。"""
     cur = MANIFEST.bundle_id()
     if recorded_bundle_id and recorded_bundle_id != cur:
         raise RuntimeError(f"BundleID 不兼容：记录 {recorded_bundle_id} ≠ 当前 {cur}"

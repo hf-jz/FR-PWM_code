@@ -1,4 +1,4 @@
-"""P0-3: blind test with an independent forward generator.
+"""Blind test with an independently written forward generator.
 
 Independence axis 1: the generating side uses the ADAS 1993 PEC series (pec93#c) while the inversion uses
 the 1996 series (pec96#c). Independence axis 2: the generator applies instrument and calibration

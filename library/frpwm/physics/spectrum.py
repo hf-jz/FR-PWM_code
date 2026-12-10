@@ -22,7 +22,7 @@ class SpectrumSynth:
         return ne_cm3**2 * zeff * gff * np.exp(-HC / (wl_ang * np.maximum(te_eV, 1.0))) / np.sqrt(te_eV)
 
     def reconstruct(self, wl_grid, lines_intensity, fwhm_ang=2.0, cont_level=0.0):
-        """步 10：谱线重建——高斯线型叠加 + 连续谱本底 + 仪器响应（高斯卷积近似并入线宽）。"""
+        """步 10：谱线重建，高斯线型叠加 + 连续谱本底 + 仪器响应（高斯卷积近似并入线宽）。"""
         spec = np.full_like(wl_grid, cont_level, dtype=float)
         for wl0, inten in lines_intensity.items():
             sig = fwhm_ang / 2.355

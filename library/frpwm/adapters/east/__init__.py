@@ -1,4 +1,4 @@
-"""EAST 装置适配器（plan_eval09151707 §2：EAST 特殊逻辑不进核心）。
+"""EAST 装置适配器：EAST 特殊逻辑不进核心。
 当前为占位参数（Device Freeze 时换 DeviceConfig 实测值）；把 EAST 诊断登记为
 DiagnosticProfile，并把采样帧包装成统一 DiagSample。"""
 import numpy as np

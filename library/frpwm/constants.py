@@ -1,4 +1,4 @@
-"""FR-PWM 2.1.3 Implementation Freeze（附录 A 的代码形式，Freeze v1.3）。
+"""FR-PWM Implementation Freeze v1.3 的代码形式。
 改值走版本治理，不得在调用处散落字面量。"""
 REGISTRY = {
     "schema_version": 4,            # u32，Schema v1.4
@@ -8,7 +8,7 @@ REGISTRY = {
     "armijo_c1": 1e-4, "armijo_rho": 0.5,
     "gate_a": 1.0, "gate_b": 2.0, "gate_c": 1.0, "gate_d": 1.0,   # Fast Observer 门控 (归一化后)
     "delta_w_max": 0.2,         # 门控变化率限制 /cycle
-    "sigma0": {"Te": 50.0, "ne": 1e18, "Zeff": 0.1},   # 门控逐状态量归一化基准 (2.1.2)
+    "sigma0": {"Te": 50.0, "ne": 1e18, "Zeff": 0.1},   # 门控逐状态量归一化基准
     "q_id_max": 0.5,            # I^ident=2 时 Q_t 上限
     "q_min": 0.3,               # ControlEligibility 质量阈
     "eps_horizon": 1e-3,        # Joint Chance horizon 总预算 (Σ_{k,j} ε_{j,k} ≤ ε_horizon)
@@ -29,9 +29,9 @@ REGISTRY = {
     "t_trm_budget_ms": 70.0, "t_physics_ms": 20.0, "t_margin_ms": 10.0,
     "t_trm_wcet_ms": 10.0, "t_wm_budget_ms": 10.0, "t_mpc_budget_ms": 5.0,
     "t_safety_budget_ms": 1.0, "t_fast_deadline_ms": 10.0, "t_slow_deadline_ms": 100.0,
-    "shape_zeta": 1.51,         # Z_eff 形状因子（2.1.3：历史标定先验，非冻结常数；正演按剖面/几何/仪器响应显式计算）
+    "shape_zeta": 1.51,         # Z_eff 形状因子（历史标定先验，非冻结常数；正演按剖面/几何/仪器响应显式计算）
     "c_miss_over_fa": (1e2, 1e3),
-# 2.1.3 新增
+# 新增
     "b_r": 3.0,                 # 神经残差可信域半径 ‖R_φ‖_{Σ⁻¹}≤B_R(Q,OOD,M)，OOD 满档→0（SAFETY 只许收紧）
     "inv_tol": {"charge": 1e-6, "particle": 1e-4, "boundary": 1e-4,
                 "source": 1e-3, "adas": 1e-3},   # 输运不变量数值容差（三级处置：<ε 放行 / <10ε warning / ≥10ε 回滚）
@@ -42,13 +42,13 @@ REGISTRY = {
     "age_max_M": 0.100,         # regime M_t freshness 阈（=HRM 更新周期一档，s）
     "h_mpc": (5, 20),           # 控制时域 H_MPC∈[5,20]
     "h_wm": (5, 10, 20, 50),    # 世界模型验收时域 H_WM∈{5,10,20,50}
-# 2.1.3 Final Verification Patch（plan_eval09102105）
+# 校验补丁
     "eps_stat": {"50": 0.10, "200": 0.06, "500": 0.04, "1000": 0.03},  # PICP 验收统计余量（分阶段收紧）
     "delta_cover": 0.05,        # 覆盖置信水平 P(PICP90≥0.90)≥1−δ
     "n_cal": 200,               # conformal 标定集下限（shot 级，分层每层同 conf_n_min）
     "n_test": 50,               # conformal 测试集下限（shot 级，首炮预注册起评）
     "pcs_fallback_default": "SafePreset",   # 未登记执行器默认丢帧策略
-# FEC-01（Final Engineering Closure：CBF 非线性余项 + Trust Region）
+# Final Engineering Closure：CBF 非线性余项 + Trust Region
     "eps_lin_max": 0.05,        # 局部线性化余项上界 ‖e_lin‖_W 超阈 → 禁止 QP（走 Usafe_cert/SafePreset）
     "tr_u": 0.5,                # Trust Region 动作半径 ‖u−u_ref‖_Wu（DeviceConfig 标定，禁代码静默改）
     "tr_x": 2.0,                # Trust Region 状态半径 ‖x−x_ref‖_Wx
@@ -58,7 +58,7 @@ REGISTRY = {
 def get(k, default=None):
     return REGISTRY.get(k, default)
 
-# 参数五分类（附录 A 冻结）：FIXED 理论/数学 · CALIBRATED 标定 · DEVICE 装置/时序/算力 · SAFETY 安全关键(只许收紧) · RESEARCH 研究可调
+# 参数五分类：FIXED 理论/数学 · CALIBRATED 标定 · DEVICE 装置/时序/算力 · SAFETY 安全关键(只许收紧) · RESEARCH 研究可调
 CATEGORIES = {
     "FIXED": ["schema_version", "artifact_version", "eps_basis", "inv_tol"],
     "CALIBRATED": ["gate_a", "gate_b", "gate_c", "gate_d", "delta_w_max", "sigma0",

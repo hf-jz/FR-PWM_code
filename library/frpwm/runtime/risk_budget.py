@@ -1,5 +1,5 @@
-"""Joint Chance 风险预算分配（报告 2.1.2 ①）：Σ_k Σ_j ε_{j,k} ≤ ε_horizon。
-+ TRM 迭代预算 K_max=⌊T_budget/T_WCET⌋（2.1.2 P0-5）。"""
+"""Joint Chance 风险预算分配：Σ_k Σ_j ε_{j,k} ≤ ε_horizon。
++ TRM 迭代预算 K_max=⌊T_budget/T_WCET⌋。"""
 import numpy as np
 from .. import constants
 
@@ -29,12 +29,12 @@ def joint_chance_check(p_viol, alloc=None, weights=None, eps_horizon=None):
     return (used <= eh and not viol), used, viol
 
 def trm_k_max(remaining_ms, wcet_ms=None, hard_cap=20):
-    """K_max=⌊remaining/T_TRM,WCET⌋（2.1.2 P0-6：按剩余 deadline 动态定步数，
+    """K_max=⌊remaining/T_TRM,WCET⌋（按剩余 deadline 动态定步数，
     禁止困难样本无条件增至 20）。"""
     wcet = constants.get("t_trm_wcet_ms", 10.0) if wcet_ms is None else wcet_ms
     return int(np.clip(int(remaining_ms // wcet), 1, hard_cap))
 
-# Chance Constraint 概率闭合（2.1.3：Σ→P(g>0) 三层转换）
+# Chance Constraint 概率闭合（Σ→P(g>0) 三层转换）
 from scipy.stats import norm
 
 def margin_L1(a, mu, b, sigma, eps):
@@ -59,7 +59,7 @@ def margin_L3(a, mu, b, sigma, eps):
     return m, float(a @ mu - b + m) <= 0.0
 
 def select_layer(ood=0.0, conformal_ready=True, linear_hard=False):
-    """激活规则冻结（2.1.3）：线性硬约束→L1；默认 L2；OOD↑ 或标定不足→L3。"""
+    """激活规则冻结：线性硬约束→L1；默认 L2；OOD↑ 或标定不足→L3。"""
     if ood > 0.5 or not conformal_ready:
         return "L3"
     if linear_hard:
@@ -89,7 +89,7 @@ if __name__ == "__main__":
     ok2, _, viol2 = joint_chance_check({(0, 0): 5e-3}, alloc=a)
     assert not ok2 and (0, 0) in viol2
     assert trm_k_max(70) == 7 and trm_k_max(5) == 1 and trm_k_max(1000) == 20
-    # 2.1.3 三层转换
+ # 三层转换
     a1 = np.array([1.0, 0.0]); mu1 = np.array([0.5, 0.0]); S1 = np.diag([0.01, 0.01])
     m_g, ok_g = margin_L1(a1, mu1, 1.0, S1, 1e-3)
     assert abs(m_g - 3.0902 * 0.1) < 1e-3 and ok_g                    # z=3.09

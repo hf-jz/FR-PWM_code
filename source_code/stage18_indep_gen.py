@@ -1,4 +1,4 @@
-"""P0-3, closed: an independently written forward generator for the blind test.
+"""An independently written forward generator, used by the blind test.
 
 The earlier blind test called itself independent because the generating side used the 1993 PEC series while
 the inversion used 1996. That is a different data version, not a different implementation: the same code

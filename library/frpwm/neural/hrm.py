@@ -1,4 +1,4 @@
-"""HRM Regime Reasoning（报告 11.4：HRM 唯一职责 = regime 概率，精修归 TRM）。
+"""HRM Regime Reasoning：HRM 只出 regime 概率，精修归 TRM。
 双时间尺度：h^L 每步快更新、h^H 每 K 步慢更新，层级特征 → multi-label softmax 分类。"""
 import numpy as np
 from sklearn.linear_model import LogisticRegression

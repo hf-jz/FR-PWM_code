@@ -1,4 +1,4 @@
-"""strahl-cpp 输运正演接入（P0-1，报告 17 模块 6 / 三级求解器 L3 离线锚）。
+"""strahl-cpp 输运正演接入，作为三级求解器的 L3 离线锚。
 复用 strahl-cpp/python/fusion_forward 已验证封装；在线链不直接调（秒级），
 作为 L2 离线锚与解析链交叉校验（电荷态分布/浓度一致性）。"""
 import os, sys
@@ -93,7 +93,7 @@ def run_forward_dv(dmax, decay, v_outer, base=DEFAULT_BASE, workdir=None, timeou
         idx = np.unique(np.linspace(1, len(blocks) - 1, min(n_time, len(blocks) - 1)).astype(int))
         ts = np.array([blocks[i]["t"] for i in idx])
         n_t = np.array([np.array(blocks[i]["rows"])[:, -1] for i in idx])
-        out.update(ts=ts, n_tot_t=n_t)          # 时间分辨剖面 (T, R)——稳态简并解锁数据
+        out.update(ts=ts, n_tot_t=n_t)          # 时间分辨剖面 (T, R)，稳态简并解锁数据
     return out
 
 if __name__ == "__main__":

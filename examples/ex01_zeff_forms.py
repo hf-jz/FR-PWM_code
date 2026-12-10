@@ -8,10 +8,10 @@ Equation (21) is the same quantity written with the impurity fraction:
 
     Z_eff = 1 + c_Z ( sum zeta^2 f_zeta - sum zeta f_zeta ),   c_Z = n_Z / n_e
 
-The two agree exactly only when the denominator of equation (20) equals n_e, which is what
-quasi-neutrality gives when deuterium and the modelled carbon states are the only ions. Using
-n_Z/n_D instead of n_Z/n_e keeps the same algebra but loses the normalisation, and the error is
-the point of the sentence that follows equation (21) in the text.
+They agree exactly when the denominator of equation (20) equals n_e, the value quasi-neutrality
+gives when deuterium and the modelled carbon states are the only ions. Replacing n_Z/n_e by
+n_Z/n_D keeps the algebra and drops the normalisation; the resulting error is what the text warns
+about after equation (21).
 """
 import numpy as np
 

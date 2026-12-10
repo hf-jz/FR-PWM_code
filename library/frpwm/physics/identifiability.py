@@ -1,4 +1,4 @@
-"""可辨识性分级 + 五源不确定度（P0-4，报告 17 治理：Fisher/条件数 → I_t^ident；Σ 五源分解）。"""
+"""可辨识性分级与五源不确定度：Fisher/条件数 → I_t^ident，再按五源分解。"""
 import numpy as np
 
 def fisher_grade(forward, theta, dy_scale=None, h=1e-4, kappa=(1e3, 1e6)):

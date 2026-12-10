@@ -1,4 +1,4 @@
-"""Fast Causal Observer（Layer C 快环）：双模型融合门控（FR-PWM 2.1.2 冻结式）。
+"""Fast Causal Observer（Layer C 快环）：双模型融合门控。
 l_i = α_i − a·σ̃_i − b·ÕOD_i − c·r̃_i + d·Q_i；w_neural=sigmoid(l)，w_obs=1−w_neural；
 σ̃=σ/σ_{0,i}、r̃=|r|/r_{0,i} 逐状态量归一化（量纲消除）；|Δw|<Δw_max 防 ELM 门控震荡。"""
 import numpy as np
@@ -42,4 +42,4 @@ if __name__ == "__main__":
     assert w_ood[0] < w_good[0] and w_lowq[0] < w_good[0]
     w_prev = gate_weights([50.0], 5.0, [0.0], Q=0.1, keys=["Te"], prev_w=[0.9])
     assert w_prev[0] >= 0.9 - 0.2 - 1e-9          # Δw_max=0.2 限幅
-    print("fast_observer OK(2.1.2):", wn.round(3), "w_ood", w_ood.round(3), "w_prev", w_prev.round(3))
+    print("fast_observer OK:", wn.round(3), "w_ood", w_ood.round(3), "w_prev", w_prev.round(3))

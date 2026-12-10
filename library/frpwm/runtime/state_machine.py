@@ -1,4 +1,4 @@
-"""FEC-08 统一系统级控制状态机：AUTONOMOUS → DEGRADED → SAFE_HOLD → SAFE_PCS。
+"""系统级控制状态机：AUTONOMOUS → DEGRADED → SAFE_HOLD → SAFE_PCS。
 恢复方向仅 SAFE_PCS → DEGRADED → AUTONOMOUS，且须连续 Nrecover 个有效周期 + 安全条件复核。
 多源条件（ODD/Qt/OOD/deadline/SafetySupport）统一裁决，禁止各处不一致实现。"""
 from .. import constants

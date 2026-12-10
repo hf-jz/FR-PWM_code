@@ -1,4 +1,4 @@
-"""HIL 闭环台架（P2-15，报告 18 章：数字孪生 + PCS + AI + Safety 闭环，统计 jitter/稳定性/回退）。
+"""HIL 闭环台架：数字孪生 + PCS + AI + Safety，统计 jitter、稳定性与回退。
 2000 步闭环（合成植物 @1kHz 语义），含故障注入窗口，验证闭环稳定+降级正确。"""
 import os, sys, time
 import numpy as np

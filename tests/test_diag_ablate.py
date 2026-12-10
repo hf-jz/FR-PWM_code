@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""UPSSE 统一光谱物理反演主链验证（plan_eval09121744 落地）。
+"""UPSSE 统一光谱物理反演主链的验证。
 真实数据：W-96 EUV 库（train_w96.npz，65 线 2048px）+ 合成 Balmer H/D/T 帧（同算子生成）。
 主链：谱去卷积前端（G 伪逆，65 线 log+线性双标度）→ Shared Encoder → Species Heads
      → Differentiable CR/Atomic/Balmer Layer → TRM Recursive Estimator（K=3 阻尼精修）

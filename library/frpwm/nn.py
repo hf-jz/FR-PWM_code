@@ -1,4 +1,4 @@
-"""共享微型 MLP（numpy 手写反向传播 + Adam）——JEPA/TRM/残差网络复用，禁止三份拷贝。
+"""共享微型 MLP（numpy 手写反向传播 + Adam），JEPA/TRM/残差网络复用，禁止三份拷贝。
 2 隐层 tanh，回归 MSE。没有 batch norm 和 dropout，这批数据用不着；真需要了换 PyTorch。"""
 import numpy as np
 

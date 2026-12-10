@@ -1,4 +1,4 @@
-"""延迟台账（P1-7，报告 17/18：D_i 模块 deadline vs D_system 系统 critical path，
+"""延迟台账：D_i 模块 deadline 对 D_system 系统 critical path，
 P50/P99/P999/WCET 统计）。WCET = 观测到的最大执行时间（硬实时安全指标）。"""
 import time
 import numpy as np
@@ -8,7 +8,7 @@ class LatencyLedger:
               "trm": 10.0, "worldmodel": 10.0, "risk": 5.0, "safety": 1.0,
               "supervisor": 1.0, "control": 10.0}   # ms，模块 deadline D_i
     D_SYSTEM = 10.0                                    # critical path P99 预算 ms
-    SAFETY_RESERVATION = 1.5                           # FEC-07：Safety Shield+PCS handoff 硬时间份额（MPC 不可占用）
+    SAFETY_RESERVATION = 1.5                           # Safety Shield+PCS handoff 硬时间份额（MPC 不可占用）
     def __init__(self):
         self.rec = {}
     def tick(self, name, fn):

@@ -1,6 +1,6 @@
 {
  "files": 113,
- "total_bytes": 5680400,
+ "total_bytes": 5680324,
  "entries": [
   {
    "path": "A11_Rollout/t3e4_rollout.json",
@@ -69,8 +69,8 @@
   },
   {
    "path": "A17_Output_Contract/output_contract.py",
-   "bytes": 6559,
-   "sha256": "009be4919abcc0d19542f162b3b6138f4ec94f23503930b6839ca6e7d5b2f022"
+   "bytes": 6483,
+   "sha256": "efc226c2b23c77435ad36d0e64e54c877c547d0042ff90ae1403854bc73e6867"
   },
   {
    "path": "A17_Output_Contract/target_contract.json",

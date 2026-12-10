@@ -52,7 +52,7 @@ from ..control.mpc import FastMpc
 
 class SyntheticPlant:
     """Synthetic device standing in for the real data source: circular equilibrium, typical profiles, 3 per cent carbon, noise.
-    The true concentration (0.03) is deliberately offset from the inversion reference (0.02), which tests that the inversion recovers it."""
+    The true concentration (0.03) differs from the inversion reference (0.02), so recovering it exercises the inversion."""
     def __init__(self, c_frac=0.03, R0=1.7, a=0.6, seed=0):
         self.g = generate_gfile(R0=R0, a=a)
         self.fm = FluxMap(self.g)
@@ -110,7 +110,7 @@ class FrpwmMVP:
         self.aligner = AlignedSnapshot()
         self._w_prev = None
         self._q_prev = 1.0
-        # 2.1.3(iii) PredictionCache: the world model writes snapshots asynchronously and the MPC reads them behind two hard gates, age and revision; PhysicsOnly is the degraded path
+ # PredictionCache: the world model writes snapshots asynchronously and the MPC reads them behind two hard gates, age and revision; PhysicsOnly is the degraded path
         self.pred_cache = PredictionCache()
         self._state_rev = 0
         self.physics_only = None
@@ -303,7 +303,7 @@ class FrpwmMVP:
             Xn = self.world.FP(X, u) + 3.0 * np.exp(-((np.linspace(0, 1, len(rho)) - 0.15) / 0.1) ** 2) * u
             traj.append((X.copy(), u, Xn.copy())); X = Xn
         lw = self.world.train_residual(traj, epochs=120)
-        # 2.1.3(iii) PhysicsOnlyPredictor precomputes a compressed Jacobian offline, the O(1) lookup used as the degraded path online
+ # PhysicsOnlyPredictor precomputes a compressed Jacobian offline, the O(1) lookup used as the degraded path online
         self.physics_only = PhysicsOnlyPredictor(self.world.FP, len(rho))
         self.planner = TargetPlanner(self.world, odd=dict(core_Te=(500.0, 5000.0)), seed=0)
         self.mpc = FastMpc(self.world, H=6, slew=0.2, seed=0)
@@ -327,7 +327,7 @@ class FrpwmMVP:
             self.ood = KnnOod().fit(np.array(self._ref))
         ood_s = float(self._mod("ood", lambda: self.ood.score(feat)[0] if self.ood else 0.0, 0.0))
         # UPSSE fast branch, ownership frozen in 2.2: the fusion of the neural and classical estimates is the branch itself,
-        # whose classical path is only its fallback and not a second source; gate frozen in 2.1.2: sigmoid with Q and a rate limit
+ # whose classical path is only its fallback and not a second source; gate frozen in sigmoid with Q and a rate limit
         disagree = 0.0; w_neural = None
         if self.jepa is not None:
             def _jepa():
@@ -415,7 +415,7 @@ class FrpwmMVP:
         Q = state_quality(meas_quality=1.0, freshness=fresh, obs_disagree=obs_dis,
                           phys_resid=r_y if phys else 5.0, ood=ood_s)
         self._q_prev = Q
-        # aligned state snapshot, 2.1.2(ii): the slow trend extrapolated to the fast-frame instant
+ # aligned state snapshot, the slow trend extrapolated to the fast-frame instant
         aligned = None
         if phys:
             self.aligner.push_slow(fr["t"], np.array([phys["c_est"], phys["zeff_los"]]))
@@ -432,7 +432,7 @@ class FrpwmMVP:
         if self.control_enabled and self.mpc is not None:
             def _ctrl():
                 xt, J = self.planner.plan(fr["Te"], u_span=0.02, mission_te=3050.0)
-                # 2.1.3(iii) bypass: the world model writes a prediction snapshot to the cache and the MPC reads it behind two hard gates, age and revision;
+ # bypass: the world model writes a prediction snapshot to the cache and the MPC reads it behind two hard gates, age and revision;
                 # when a gate fails the predictor degrades to the precomputed table and no synchronous world-model call enters the MPC hot path
                 cache_gate, cache_src = None, None
                 if self.world is not None:
@@ -460,7 +460,7 @@ class FrpwmMVP:
                     top = max(risks, key=lambda r: r.P)
                     rk = (float(top.P), float(top.tte))
                 u_c = self.mpc.act(fr["Te"], xt, risk=rk)
-                # eligibility hard gate, 2.1.2 P0-3: E_u = 0 forbids confident control
+ # eligibility hard gate, E_u = 0 forbids confident control
                 _, E_u = ctrl_eligibility(
                     {"Te": 0.0, "ne": 0.0, "c": 0.0 if not stale else 1.0},
                     {"Te": 0, "ne": 0, "c": 0},

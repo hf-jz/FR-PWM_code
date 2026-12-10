@@ -4,10 +4,10 @@
 
 The sum runs over the directions the practical-accuracy test keeps, not over the whole identifiable
 subspace: a direction whose eigenvalue falls below the threshold contributes to c_z but not to the
-bound, and the reported number is then a lower bound rather than a variance. This file checks the
-identity against the inverse Fisher matrix on a well-conditioned case, checks that dropping a
-direction makes the reported value smaller (which is what "lower bound" means), and then re-reads
-the grid record quoted in the text (sigma_D = 1.4-1.6 %, sigma_V = 2.8-3.2 %).
+bound, and the reported number is then a lower bound rather than a variance. The identity is checked
+against the inverse Fisher matrix on a well-conditioned case, checks that dropping a
+direction makes the reported value smaller, which is the sense in which it is a lower bound. The
+grid record quoted in the text (sigma_D = 1.4-1.6 %, sigma_V = 2.8-3.2 %) follows.
 """
 import json
 import os

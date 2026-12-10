@@ -1,5 +1,5 @@
 """Safety Shield（Layer E，MVP 监视版）：ODD + 包络查询 + stale-state + 五级降级。
-2.1.2：SafetyDecision 结构体 + reason_code（HIL→FMEA→Audit→RootCause 闭环）。"""
+SafetyDecision 结构体 + reason_code（HIL→FMEA→Audit→RootCause 闭环）。"""
 from dataclasses import dataclass, field
 import numpy as np
 from .. import constants
@@ -45,7 +45,7 @@ class SafetyShield:
         allowed = self.in_odd(state) and self.degrade < 4
         return allowed, self.degrade, reasons
     def check_decision(self, state, stale_ch, ood_score, state_age=0.0, ident=0):
-        """→ SafetyDecision（2.1.2 结构化输出；check() 保持兼容）。"""
+        """→ SafetyDecision（结构化输出；check 保持兼容）。"""
         allowed, degrade, reasons = self.check(state, stale_ch, ood_score)
         codes, viol = [], []
         if not self.in_odd(state):
@@ -63,7 +63,7 @@ class SafetyShield:
                               eligibility_status=ident != 2, fallback_level=degrade)
 
 def eligibility(ages, idents, Qs, dep=None):
-    """ControlEligibility 硬门（2.1.2 P0-3）：E_i=1[I_i<2]·1[age_i<age_max,i]·1[Q_i>Q_min,i]；
+    """ControlEligibility 硬门：E_i=1[I_i<2]·1[age_i<age_max,i]·1[Q_i>Q_min,i]；
     E_u=∏_{i∈Dep(u)} E_i。ages/idents/Qs: {量: 值}；age_max 取 constants.age_max（按通道映射，
     未映射量用 max(age_max) 保守档）。返回 (E: {量: 0/1}, E_u: 0/1)。"""
     age_tab = constants.get("age_max", {})
@@ -82,10 +82,10 @@ def eligibility(ages, idents, Qs, dep=None):
         E_u *= E.get(k, 0)
     return E, E_u
 
-# 2.1.3：ODDState 五元组 + regime 时态一致性门
+# ODDState 五元组 + regime 时态一致性门
 @dataclass
 class ODDState:
-    """ODD 数学对象（2.1.3 类型冻结）：G_ODD(ODDState)≤0。
+    """ODD 数学对象（类型冻结）：G_ODD(ODDState)≤0。
     诊断可用性与 OOD 分数不属于 X_phys；regime M_t 带时间戳（时态正确性）。"""
     x_phys: dict                       # {beta_N, q95, zeff, rad_frac, ...}
     regime: dict = field(default_factory=dict)   # multi-label 概率（HRM）
@@ -124,7 +124,7 @@ def g_odd(oddstate, t_now, fast_feats=None, shield=None):
         notes.append(f"OOD 分数超阈 {oddstate.ood:.2f}")
     return ok and not notes, notes
 
-# 2.1.3：Safety Kernel（Safe Lookup + 局部线性化 CBF-QP）
+# Safety Kernel（Safe Lookup + 局部线性化 CBF-QP）
 class SafetyKernel:
     """Primary = Safe Lookup + 局部线性化 CBF-QP；Reachability = Offline Certification。
     离散时间 CBF：h(x_{t+1}) ≥ (1−γ)h(x_t)，h_j(x)=−g_j(x)−m_j（g_j=a_jᵀx−b_j 仿射）。
@@ -148,12 +148,12 @@ class SafetyKernel:
         """lin=(A,B,c)：x_{t+1}≈Ax+Bu+c（离线符号/autodiff 生成、在线查表，禁在线有限差分）。
         逐约束 discrete-time CBF：h_j(x_{t+1}) ≥ (1−γ)h_j(x_t)，h_j=−(a_j·x−b_j)−m_j。
         → a_j·B·u ≤ −a_j·(Ax+c)+b_j−m_j−(1−γ)h_j(x_t)（对 u 线性）。
-        FEC-01：Taylor 余项显式进安全裕量——约束右端再减 m_lin（≥sup_{‖e‖≤εlin}|∇hᵀe|）；
+        Taylor 余项显式进安全裕量：约束右端再减 m_lin（≥sup_{‖e‖≤εlin}|∇hᵀe|）；
         eps_lin > eps_lin_max（或工作点出局部有效域，由调用方以 eps_lin=inf 表达）→ 禁止 QP；
         Trust Region：动作盒收紧到 ‖u−u_ref‖≤tr_u（u_ref 默认 u_cand）。
         min ‖u−u_cand‖² s.t. 上述约束 + box；QP 失败/超限 → safe_lookup（O(1) 快速路径）。"""
         if eps_lin > constants.get("eps_lin_max", 0.05):
-            return self.safe_lookup(x), "gate:lin"          # FEC-01 硬门：线性化不可信 → 禁 QP
+            return self.safe_lookup(x), "gate:lin"          # 硬门：线性化不可信 → 禁 QP
         A, B, c = (np.asarray(v, float) for v in lin)
         x = np.asarray(x, float)
         if u_ref is None:                                   # 未给参考 → Trust Region 不收紧（向后兼容）
@@ -174,10 +174,10 @@ class SafetyKernel:
         from .safety_cpp import cbf_qp
         u, ok, backend = cbf_qp(u_cand, G, hsv, lo, hi, self.maxiter)
         if ok:
-            return u, f"usafe_local:qp:{backend}"           # FEC-02：在线局部可行集（非完整认证集）
-        return self.safe_lookup(x), "usafe_cert:lookup"     # FEC-02：离线认证安全动作集查表
+            return u, f"usafe_local:qp:{backend}"           # 在线局部可行集（非完整认证集）
+        return self.safe_lookup(x), "usafe_cert:lookup"     # 离线认证安全动作集查表
 
-# FEC-03 SafetyConstraintSupport：约束状态依赖与 PhysicsOnly 覆盖矩阵
+# SafetyConstraintSupport：约束状态依赖与 PhysicsOnly 覆盖矩阵
 CONSTRAINT_SUPPORT = {  # 类别 → (Required state, PhysicsOnly 支持, 支持条件, 不支持时动作)
     "fast":    ("X_fast", True,  "state valid + geometry valid", "继续 CBF-QP"),
     "mag":     ("磁状态 q95/β_N", True,  "EFIT/磁量 freshness 满足", "继续 CBF-QP"),
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     assert E["Te"] == 1 and E["ne"] == 0 and Eu == 0          # ne: ident=2 → 禁
     E2, Eu2 = eligibility({"Te": 0.001}, {"Te": 0}, {"Te": 0.9})
     assert Eu2 == 1
-# 2.1.3 ODDState 时态门
+# ODDState 时态门
     od = ODDState(x_phys=dict(beta_N=1.5, q95=4.0, zeff=2.0, rad_frac=0.4),
                   regime={"ELM": 0.1, "H-mode": 0.9}, t_regime=10.0)
     ok0, n0 = g_odd(od, t_now=10.05, fast_feats=dict(mhd_amp=0.01))
@@ -223,7 +223,7 @@ if __name__ == "__main__":
     assert not ok1 and any("stale" in s for s in n1)
     ok2, n2 = g_odd(od, t_now=10.05, fast_feats=dict(mhd_amp=0.2))      # 快状态 ELM，M_t 未更新
     assert not ok2 and any("consistency" in s for s in n2)
-# 2.1.3 SafetyKernel
+# SafetyKernel
     # 单状态 x∈R、单动作 u∈R：x' = x + 0.5u；约束 g=x−1.0≤0（b=1.0），margin m=0.1
     kern = SafetyKernel(constraints=[(np.array([1.0]), 1.0, 0.1)], u_min=[-1.0], u_max=[1.0], gamma=1.0)
     A, B, c = np.array([[1.0]]), np.array([[0.5]]), np.array([0.0])
@@ -235,13 +235,13 @@ if __name__ == "__main__":
     assert mode3 == "usafe_cert:lookup" and u_fb[0] == 0.0
     u_neg, mode4 = kern.filter([1.0], [0.95], (A, B, c), u_ref=[0.0])   # u_ref 在安全域：TR 盒 [−0.5,0.5]，u≤−0.1 拉回
     assert mode4.startswith("usafe_local:qp") and u_neg[0] <= -0.1 + 1e-6, u_neg
-    # FEC-01：eps_lin 硬门 + m_lin 收紧 + Trust Region
+ # eps_lin 硬门 + m_lin 收紧 + Trust Region
     u_g, mode_g = kern.filter([0.0], [0.5], (A, B, c), eps_lin=0.2)     # eps_lin>eps_lin_max → 禁 QP
     assert mode_g == "gate:lin" and u_g[0] == 0.0
     u_m, mode_m = kern.filter([1.0], [0.85], (A, B, c), m_lin=0.05, u_ref=[0.0])  # m_lin 使界更紧
     u_m0, _ = kern.filter([1.0], [0.85], (A, B, c), u_ref=[0.0])
     assert u_m[0] <= u_m0[0] - 0.05 + 1e-6
-    # FEC-03：SafetySupport 硬门
+ # SafetySupport 硬门
     from .safety import CONSTRAINT_SUPPORT, safety_support as _ss
     assert _ss(["fast", "mag"], x_slow_valid=False) == ("FULL", True)
     assert _ss(["wall"], x_slow_valid=False) == ("NONE", False)

@@ -1,11 +1,11 @@
 """The four output classes of the contract, produced by the shipped decision function.
 
 Section 4 defines the contract that every reconstructed quantity carries: supported, degraded,
-withheld or invalid. The decision is code, not prose — library/frpwm/runtime/output_contract.py —
-and this file drives it with a two-parameter synthetic operator so that each class is reached by
-one line of input rather than by assertion. Run it to see why a small error is not the same as a
-resolved target: the second case below has an *exact* operator and still withholds, because the
-target points along a direction the observation does not see.
+withheld or invalid. The decision is code (library/frpwm/runtime/output_contract.py), not prose.
+A two-parameter synthetic operator drives it here, one line of input per class. Run it to see why a
+small error is not the same as a resolved target: the third case has an exact operator and an exact
+observation and still withholds, because the target points along a direction the observation does
+not see.
 """
 import os
 import sys
@@ -45,7 +45,7 @@ def main():
     classes = {state.cls for _, state in cases}
     assert classes == {"supported", "degraded", "withheld", "invalid"}, classes
     print("\nall four classes reached; the withheld case has an exact operator and an exact "
-          "observation,\nwhich is the point: it is the target, not the data, that is unresolved")
+          "observation: the target is unresolved, not the data")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""C++ Safety Kernel 桥接（frpwm_cpp 优先，不可用时纯 Python 回退——同一数学语义）。
+"""C++ Safety Kernel 桥接（frpwm_cpp 优先，不可用时纯 Python 回退，同一数学语义）。
 离散时间 CBF-QP：min ½‖u−u_cand‖² s.t. G u ≤ h, lo≤u≤hi；失败 → Safe Lookup（O(1）快速路径）。"""
 import numpy as np
 

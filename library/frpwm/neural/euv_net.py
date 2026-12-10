@@ -47,7 +47,7 @@ class EUVNet(nn.Module):
 def transport_residual(nz, theta, rho, a_cm=60.0):
     """L_physics: 稳态磁面平均输运残差 (1/V')d(V'Γ)/dρ ≈ 0（芯部源≈0）,
     Γ = -D·dn/dr + V·n, D(ρ)=dmax·(1+decay·ρ²), V(ρ)=-v·ρ (cm/s→SI 由数据尺度吸收)。
-    可微（torch 有限差分）。注: strahl 内部 funct 形式为近似——正则项非精确等式。"""
+    可微（torch 有限差分）。注: strahl 内部 funct 形式为近似，正则项非精确等式。"""
     dmax = theta[:, 0:1]; decay = theta[:, 1:2]; v = theta[:, 2:3]
     D = dmax * (1.0 + decay * rho ** 2)              # (B, K)
     V = -v * rho                                     # 内向为负

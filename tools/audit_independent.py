@@ -1,6 +1,6 @@
 """Independent re-computation of the identifiability numbers, using nothing from this package.
 
-The point is to be able to disagree with `analysis.sdtif`.  This file imports numpy, json, os and
+A second implementation, able to disagree with `analysis.sdtif`.  It imports numpy, json, os and
 hashlib and nothing else: no `Problem`, no `localize`, no `analyze_target`.  It reads the archived
 operators out of A22, rebuilds the whitened matrix, redoes the decomposition itself, and compares
 what it gets with what the record says.  Anything it cannot reproduce is reported as a failure with

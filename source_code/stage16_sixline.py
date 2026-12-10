@@ -1,4 +1,4 @@
-"""P0-1, done properly: one line per charge state makes the state vector identifiable.
+"""One line per charge state, which is what makes the state vector identifiable.
 
 The earlier gate work used four lines covering three states, so rank was 3 and the total was not
 identifiable either. The local ADAS mirror carries transitions for every carbon charge state, so the

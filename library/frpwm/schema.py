@@ -1,10 +1,10 @@
-"""FR-PWM 2.1 数据 Schema v1（附录 B）：provenance 十元组 + 核心状态量。
+"""数据 Schema v1：provenance 十元组 + 核心状态量。
 所有跨模块数据必须用 Quantity 携带 provenance，禁止裸数值。"""
 import time
 from dataclasses import dataclass, field, replace
 import numpy as np
 
-# X^phys 分量清单（main.pdf 类型映射 X^phys=T(x*)={X_fast,X_slow} 冻结，plan_eval09141034）：
+# X^phys 分量清单（类型映射 X^phys=T(x*）={X_fast,X_slow} 冻结，）：
 # 不得出现既不在 X_fast 也不在 X_slow 的第三个物理状态分量
 X_FAST_COMPONENTS = ("T_e", "n_e", "T_i", "Z_eff", "P_rad", "MHD", "beta_N", "q", "n_z^q", "X_HDT")
 X_SLOW_COMPONENTS = ("D", "V", "S", "W_wall")
@@ -20,7 +20,7 @@ class Provenance:
     quality: float = 1.0
     uncertainty: float = 0.0
     imputation: bool = False
-    estimation_mode: str = "measured"            # 2.1.3 FVP：measured/filtered/predicted/propagated/imputed/fallback
+    estimation_mode: str = "measured"            # FVP：measured/filtered/predicted/propagated/imputed/fallback
     schema_version: int = 4                     # u32，Schema v1.4
     artifact_version: str = "frpwm-2.2"         # 工件语义版本
     bundle_id: str = ""                         # bytes32 SHA-256（空=未签）
@@ -28,7 +28,7 @@ class Provenance:
     EST_MODES = ("measured", "filtered", "predicted", "propagated", "imputed", "fallback")
     def __post_init__(self):
         assert self.estimation_mode in self.EST_MODES, self.estimation_mode
-        # fallback/imputed 强制降档（与 quality 降权等价的显式语义层，附录 B 冻结）
+ # fallback/imputed 强制降档（与 quality 降权等价的显式语义层，冻结）
         if self.estimation_mode in ("imputed", "fallback"):
             self.quality = min(self.quality, 0.3)
     @property

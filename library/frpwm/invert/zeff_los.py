@@ -18,7 +18,7 @@ NE_SRC_TRUSTED = ("thomson", "tomography", "abel")
 NE_SRC_NONE = ("", "none", None)
 
 def zeff_los_release(zeff_los, ne_src, ne_rel_err, delta_zeff, sigma0=0.0, mode_ok="measured"):
-    """Z_eff^LOS 发布资格门（报告 3.1 冻结）：绝对 Z_eff 仅当 n_e 剖面来自
+    """Z_eff^LOS 发布资格门：绝对 Z_eff 仅当 n_e 剖面来自
     Thomson/≥3 弦层析/Abel 且 δn_e/n_e ≤ (δn_e/n_e)_max；否则只能发布相对量。
     Σ 按一阶变分上界 |δZ| ≤ 2ΔZ·(δn_e/n_e) 膨胀（系统项，保守）。
     来源三态：可信（thomson/tomography/abel）→ 可绝对发布；有剖面但不可信 → imputed；

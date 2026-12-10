@@ -1,4 +1,4 @@
-"""壁状态记忆模型（P1-9，报告 16 章：dW/dt = Γ_dep − W/τ_wall − Γ_desorb，Γ_fuel=R_w·Γ_desorb）。
+"""壁状态记忆模型：dW/dt = Γ_dep − W/τ_wall − Γ_desorb，Γ_fuel = R_w·Γ_desorb。
 Markov 近似的记忆慢变量，支撑杂质积累预测。"""
 import numpy as np
 

@@ -1,7 +1,6 @@
-"""UPSSE — Unified Physics-Aware Spectral State Estimation（统一光谱物理反演主链）。
+"""UPSSE：Unified Physics-Aware Spectral State Estimation，统一光谱物理反演主链。
 
-架构来源：intelligence_stack/docs/chatgpt/plan_eval09121744.md——把原先三条并列路线
-（Zeff 网络 / H/D/T PINN / 杂质 Bayesian+TRM）统一为一条主链：
+把原先三条并列路线（Zeff 网络 / H/D/T PINN / 杂质 Bayesian+TRM）统一为一条主链：
   Shared Spectral Encoder → Physics-aware Fusion（physics token + 轫致）
   → Species-specific Physics Heads（H/D/T 同位素头 / W,C 杂质头 / D,V 头 / n_z 头 / Zeff 快头）
   → Differentiable CR/Atomic/Balmer Layer（n_q→CR→PEC→I_pred，∂I/∂n_q 可反传）
@@ -26,7 +25,7 @@ BALMER_L0 = (6562.8, 6561.0, 6559.9)
 class UPSSE(nn.Module):
     """统一物理感知光谱状态估计网络。"""
 
-    SOLVER_PROFILE_ID = "RecursiveSolverProfile-TRM-v1"   # plan_eval09140906 RPS 实现 profile 命名
+    SOLVER_PROFILE_ID = "RecursiveSolverProfile-TRM-v1"   # RPS 实现 profile 命名
 
     def __init__(self, n_pix=2048, n_q=75, n_rho=32, n_bal=128, d=96, n_phys=5, line_basis=None,
                  regime_dim=0):
@@ -43,7 +42,7 @@ class UPSSE(nn.Module):
             self.enc = SpectralEncoder(n_pix, 128)               # 共享谱编码器（EUV 支路）
         self.bal_enc = nn.Sequential(nn.Linear(n_bal, 96), nn.GELU(), nn.Linear(96, 128),
                                      nn.GELU())              # 共享谱编码器（Visible/Balmer 支路）
-        self.norm_e = nn.LayerNorm(128)                      # 支路输出归一——防 EUV 幅度淹没
+        self.norm_e = nn.LayerNorm(128)                      # 支路输出归一，防 EUV 幅度淹没
         self.norm_b = nn.LayerNorm(128)                      # Balmer 弱信号支路（实测差 100×）
         self.phys_enc = nn.Sequential(nn.Linear(n_phys, 64), nn.GELU(), nn.Linear(64, d))
         self.brem_enc = nn.Sequential(nn.Linear(1, 32), nn.GELU(), nn.Linear(32, d))
@@ -62,7 +61,7 @@ class UPSSE(nn.Module):
         # Recursive State Estimator（TRM 精修算子，阻尼 α 固定 0.5）
         self.alpha = 0.5
         self.refine = nn.Sequential(nn.Linear(d + 128, 192), nn.GELU(), nn.Linear(192, d + 1))
-        # Recursive Physics Solver 功能形式（plan_eval09131124 冻结）：
+ # Recursive Physics Solver 功能形式（冻结）：
         #   θ_{k+1} = θ_k + α_k·c_k·R_φ(θ_k, r_k, M_t)   输出 (Δθ, logit c_k)，c_k=σ(·)∈(0,1)
         # M_t 通道：regime_dim>0 时启用（Regime Reasoning Module 上下文，默认实现见 neural/regime.py）
         self.mt_proj = nn.Linear(regime_dim, 128) if regime_dim > 0 else None
@@ -108,7 +107,7 @@ class UPSSE(nn.Module):
 def gauss_basis(wl_grid, centers, fwhm):
     """高斯基矩阵 (n_line, n_pix)，fwhm 为标量或逐线向量。
     面积归一（与数据集正演同算子 euv_frame.frame：I += inten/(sig√2π)·exp(−0.5((λ−λ0)/sig)²)，
-    sig=fwhm/2.355——峰值归一会让像素幅度低 15.7×，log1p 域闭环系统性 ~40%）。"""
+    sig=fwhm/2.355，峰值归一会让像素幅度低 15.7×，log1p 域闭环系统性 ~40%）。"""
     c = torch.as_tensor(centers, dtype=torch.float32).reshape(-1, 1)
     g = torch.as_tensor(wl_grid, dtype=torch.float32).reshape(1, -1)
     fw = torch.as_tensor(fwhm, dtype=torch.float32)
@@ -122,8 +121,8 @@ def gauss_basis(wl_grid, centers, fwhm):
 class AtomicLayer:
     """可微 CR/Atomic/Balmer 正演层：x → Ŷ（EUV 线帧 + Balmer 帧），全部 torch 可反传。
     EUV 正演 = 数据集前向矩阵 A（静态 Te/几何下逐案例恒定，实测 rel-std 1e-15）：
-    y_lines = A @ n_z(ρ) —— 线强直接由 nz 头剖面给出（闭环 C1 与剖面精度 C3 物理耦合，
-    替代旧 rank-1 幅度模型 c·k_l——后者无法表达输运参数驱动的线比变化，是 C1 58% 的根因）。"""
+    y_lines = A @ n_z(ρ)，线强直接由 nz 头剖面给出（闭环 C1 与剖面精度 C3 物理耦合，
+    替代旧 rank-1 幅度模型 c·k_l，后者无法表达输运参数驱动的线比变化，是 C1 58% 的根因）。"""
 
     def __init__(self, wl_grid, A_matrix, bal_grid, fwhm_euv=0.15, line_wl=None):
         self.register = None
@@ -154,7 +153,7 @@ class AtomicLayer:
 
 def recursive_refine(model, layer, o0, y_euv, y_bal, K=3, M_t=None):
     """Physics-informed Recursive State Estimator（Recursive Physics Solver 默认实现，
-    plan_eval09131124 功能形式冻结）：θ_{k+1}=θ_k+α·c_k·R_φ(θ_k,r_k,M_t)。
+    功能形式冻结）：θ_{k+1}=θ_k+α·c_k·R_φ(θ_k,r_k,M_t)。
     M_t: Regime Reasoning 上下文 (B, regime_dim)，None 时按零上下文。"""
     outs = [o0]
     o = o0

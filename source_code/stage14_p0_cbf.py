@@ -1,4 +1,4 @@
-"""P0-2: robust CBF certificate on the replay, with each fallback action certified separately.
+"""Robust CBF certificate on the replay, each fallback action certified separately.
 
 State is the core electron temperature, actuated by the heat command through the pipeline's world model.
 Bounds are documented rather than tuned: the estimation error is the Thomson measurement uncertainty, the

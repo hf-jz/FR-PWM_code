@@ -1,5 +1,5 @@
-"""集成不确定度 + 保形校准（P0-3，报告 17 模块 8：N 模型集成 + conformal 区间 + PICP₉₀）。
-2.1.3 冻结增补：Conformal Safety Module regime×action 分层标定（n_min 回退全局）+ E_rel/E_σ 双指标门。"""
+"""集成不确定度与保形校准：N 模型集成、conformal 区间、PICP₉₀。
+冻结增补：Conformal Safety Module regime×action 分层标定（n_min 回退全局）+ E_rel/E_σ 双指标门。"""
 import numpy as np
 from ..neural.world import DualWorldModel
 from .. import constants
@@ -11,7 +11,7 @@ def _qstat(arr, level=0.90):
     return float(a[min(max(k, 1), a.size) - 1])
 
 class StratifiedConformal:
-    """regime×action region 分层标定（2.1.3 Conformal Safety Module 冻结）。
+    """regime×action region 分层标定（Conformal Safety Module 冻结）。
     每层独立 q̂；层样本 < conf_n_min（shot 级）时回退上一层级：全局 q̂ × conf_gamma_pool 保守膨胀。"""
     def __init__(self, level=0.90):
         self.level = level
@@ -36,7 +36,7 @@ class StratifiedConformal:
         return float(self.q_layer.get(key, self.q_global * self.gamma_pool))
 
 def safety_scores(g_true, g_pred, scale=None):
-    """L2 conformal 非一致性分数（2.1.3 FVP 冻结：预测残差，严禁对 g(X) 本身求分位）。
+    """L2 conformal 非一致性分数（FVP 冻结：预测残差，严禁对 g(X) 本身求分位）。
     g_true/g_pred: (N, ...) 真值与预测约束函数值 → 单边残差 g(X)−g(X̂)（可选 scale 归一）。"""
     s = np.asarray(g_true, float) - np.asarray(g_pred, float)
     if scale is not None:
@@ -44,7 +44,7 @@ def safety_scores(g_true, g_pred, scale=None):
     return s
 
 def dual_gate(e_rel, e_sigma_by_domain, k=None):
-    """代理误差双指标门（2.1.3 冻结）：E_rel<1% 且每一分域 E_σ < k（constants.e_sigma_k）。"""
+    """代理误差双指标门（冻结）：E_rel<1% 且每一分域 E_σ < k（constants.e_sigma_k）。"""
     k = constants.get("e_sigma_k", 3.0) if k is None else k
     return bool(e_rel < 0.01 and all(s < k for s in dict(e_sigma_by_domain).values()))
 
@@ -65,7 +65,7 @@ class EnsembleWorld:
         return preds.mean(0), preds.std(0)
     def calibrate(self, traj_cal, inflate=1.15):
         """保形校准：残差 |y−μ| 的 90% 分位 → 区间半宽 q90。
-        有限样本指标冻结（2.1.3）：split-conformal 第 ⌈(n+1)(1−ε)⌉ 个顺序统计量。
+        有限样本指标冻结：split-conformal 第 ⌈(n+1)(1−ε)⌉ 个顺序统计量。
         inflate：有限样本保守膨胀因子（校准/测试分布漂移的余量）。"""
         res = []
         for X, u, Y in traj_cal:
@@ -85,7 +85,7 @@ class EnsembleWorld:
             hit.append((rel <= self.q90).mean()); n += 1
         return float(np.mean(hit))
     def picp_clustered(self, shots):
-        """shot 级聚类覆盖（2.1.3 统计单位冻结）：一炮内时间采样强相关，不作独立 Bernoulli——
+        """shot 级聚类覆盖：一炮内时间采样强相关，不作独立 Bernoulli，
         主验收单位 = shot 级（每炮的逐点命中率为一个聚类样本），附 block bootstrap 标准误。
         shots: {shot_id: traj}。→ (shot 命中率数组, 均值, bootstrap 95% 置信半径)。"""
         assert self.q90 is not None
@@ -96,7 +96,7 @@ class EnsembleWorld:
         radius = float(np.quantile(boots, 0.975) - np.quantile(boots, 0.025)) / 2
         return vals, float(vals.mean()), radius
     def trajectory_score(self, X0, u_seq, Y_seq, scales):
-        """trajectory-level conformal（2.1.3 算法冻结）：S_traj=max_k |e_k|/scale_k。
+        """trajectory-level conformal（算法冻结）：S_traj=max_k |e_k|/scale_k。
         X0 初始状态、u_seq/Y_seq 动作与真值序列、scales 逐步 conformal 尺度。"""
         X = X0.copy(); errs = []
         for k, (u, Y) in enumerate(zip(u_seq, Y_seq)):
@@ -125,7 +125,7 @@ if __name__ == "__main__":
     mu, s = ens.predict(traj[0][0], 0.5)
     assert 0.80 <= cov <= 1.0, cov
     assert s.mean() > 0
-    # 2.1.3 shot 级聚类覆盖 + trajectory conformal
+ # shot 级聚类覆盖 + trajectory conformal
     shots = {f"shot{i}": traj[450 + i * 10: 460 + i * 10] for i in range(4)}
     vals, mean_c, radius = ens.picp_clustered(shots)
     assert len(vals) == 4 and 0.5 <= mean_c <= 1.0 and radius >= 0

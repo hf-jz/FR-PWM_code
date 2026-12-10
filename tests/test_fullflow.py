@@ -1,4 +1,4 @@
-"""FR-PWM 全流程测试（main.pdf 全流程逐步验收，真实 MAST shot 驱动）。
+"""FR-PWM 全流程测试，以真实 MAST shot 驱动。
 S1 数据接入 → S2 正算光谱 → S3 Z_eff 估计 → S4 数据+PINN 融合(JEPA+R_φ 可信域)
 → S5 TRM 反演 → S6 strahl-cpp 正演/反演锚定 → S7 Σ/Q/OOD → S8 Safety/Supervisor
 → S9 控制闭环(E_Y 旁路) → S10 Replay 一致性。

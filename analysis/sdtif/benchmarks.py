@@ -56,7 +56,7 @@ def e2_nonlinear_local_rank():
     assert abs(abs(v[0] / v[1]) - 0.5) < 0.02, v           # analytic (1,-2)/sqrt5
     # at the singular point the observable combination is still obtainable, th1 alone is not
     assert rd.targets["th1sq_plus"]["gamma"] < 0.02         # 2 th1 + th2 is the row space
-    # c = e1 against (1,-2)/sqrt5: Gamma = 1/sqrt5, analytically
+    # analytic: c = e1 against (1,-2)/sqrt5 gives Gamma = 1/sqrt5
     assert abs(rd.targets["th1"]["gamma"] - 5 ** -0.5) < 0.02, rd.targets["th1"]
     return dict(regular_rank=rr.rank_num, degenerate_rank=rd.rank_num,
                 null_direction=[round(x, 4) for x in v],

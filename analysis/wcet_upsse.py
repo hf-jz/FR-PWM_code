@@ -1,4 +1,4 @@
-"""Shared Spectral Encoder/Species Heads 段 WCET 实测（plan_eval09121836 ⑦收口）。
+"""Shared Spectral Encoder/Species Heads 段的 WCET 实测。
 原 JEPA/Head=1.0/1.5ms 设计预算 → 新网络（PGMZeff：ConvStem+SpectralTransformer+
 PhysicsToken 融合+全部物种头）CPU 实测 P99/WCET，产出 tests/results/wcet_upsse/report.json。
 run_all 子进程运行；断言 P99<1.5ms 设计预算（超预算则 FAIL 并须降级/优化后再冻结）。"""

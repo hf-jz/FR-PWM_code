@@ -1,5 +1,5 @@
-"""多证据 OOD 融合（P0-2，报告 16/17）。
-2.1.3 证据尺度校准：五证据原始量纲不同，先逐证据 Calibration_i→[0,1] 经验尾概率再加权；
+"""多证据 OOD 融合：五个证据分别标定后加权。
+证据尺度校准：五证据原始量纲不同，先逐证据 Calibration_i→[0,1] 经验尾概率再加权；
 缺失证据权重重归一化；相关证据（Ensemble/Reconstruction 共享模型组）组内取 max 防重复计入。"""
 import numpy as np
 from .. import constants

@@ -1,4 +1,4 @@
-"""Plasma-JEPA（报告 11.3）：隐空间预测而非重建。
+"""Plasma-JEPA：隐空间预测而非重建。
 z_t=E_θ(Y_t)，ẑ_{t+Δ}=P_ψ(z_t,u_t,Δ)，L = L_JEPA + λ_s·L_state（状态监督，岭回归解码头）。"""
 import numpy as np
 from ..nn import MLP
@@ -12,7 +12,7 @@ class PlasmaJepa:
         self.lam_s = 0.1
     def encode(self, Y):
         z = self.enc.forward(Y)
-        return z / (np.linalg.norm(z, axis=-1, keepdims=True) + 1e-9)   # L2 归一化（报告 17 模块 2）
+        return z / (np.linalg.norm(z, axis=-1, keepdims=True) + 1e-9)   # L2 归一化
     def predict(self, z, u_eff=0.0, delta=1.0):
         inp = np.concatenate([np.atleast_2d(z), np.full((len(np.atleast_2d(z)), 1), u_eff),
                               np.full((len(np.atleast_2d(z)), 1), delta)], -1)

@@ -1,4 +1,4 @@
-"""组合故障 / Common-Cause Failure 注入（2.1.2 ④ FaultMode=Pairwise/CCF）。
+"""组合故障（Common-Cause Failure）注入，FaultMode=Pairwise/CCF。
 四组关键组合，验证任一组合下回退链仍闭合、无共同失效点。"""
 import os, sys, time
 import numpy as np

@@ -1,4 +1,4 @@
-"""P0-2, closed: the protection action is certified by the discrete maximum principle.
+"""The protection action, certified by the discrete maximum principle.
 
 The earlier trial sampled a Lipschitz constant and asked whether some action keeps the barrier positive at
 every frame; nothing passed, and the honest conclusion was that no certified action existed. That trial was

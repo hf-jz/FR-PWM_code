@@ -1,4 +1,4 @@
-"""TRM 物理精修单元（报告 11.5/16/17：Learned Preconditioned Iterative Solver）。
+"""TRM 物理精修单元：Learned Preconditioned Iterative Solver。
 θ_{k+1}=θ_k+α_k·c_k·TRM_φ(θ_k,r_k,h_k)，r_k=W_y[Y_t−H(F_P(θ_k))]，
 Trust Region ‖Δθ‖≤δ_k + Armijo 线搜索 + merit 单调 + 回滚。
 训练：教师优化器（数值 Gauss-Newton）轨迹 → (θ,r)→(Δθ,c) 监督。"""
